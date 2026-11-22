@@ -168,6 +168,11 @@ namespace number_sequence.Pages.UI.Chiro
                             // technique at all. The default is ventral mandible technique 1, indexed rather than
                             // written out so the rule cannot name a choice the checkboxes do not have.
                             $"A bare \"TMJ\" naming only a side, with no maneuver or technique named, means \"{HeadTmjChoices[0]}\" / \"{HeadTmjChoices[1]}\": \"TMJ right\" is \"{HeadTmjChoices[1]}\". Select rostral mandible, traction, or upper left/right only when the dictation names them by that word; a technique number is stated only when it is 2 or above, same as any other numbered technique.",
+                            // DALMA is the equine name for this maneuver, and the doctors carry it over to small
+                            // animals. Left alone the model picks the nearest choice and flags it, or salvages it into
+                            // the notes. Indexed rather than written out so the rule cannot name a choice the
+                            // checkboxes do not have.
+                            $"\"DALMA\" on C1 is the equine name for cranial technique 1: \"DALMA left\" is \"{CervicalC1Choices[3]}\" and \"DALMA right\" is \"{CervicalC1Choices[4]}\". It is the same finding under another name, so select it without flagging. Speech to text may spell it \"dalma\", \"dahlma\" or \"dolma\".",
                         ]),
                     ChiroVocabularyRegion.Of(
                         "thoracic and ribs",

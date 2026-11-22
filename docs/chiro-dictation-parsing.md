@@ -102,6 +102,12 @@ Confirmed with the doctor.
 - **A bare "TMJ" names no maneuver.** "TMJ" is the question's own label, not one of its options, so "TMJ right" with no maneuver named defaults to ventral mandible technique 1 right.
   Rostral mandible, traction, and upper left/right are selected only when the dictation names them by that word.
   Carried as a hint on the head and cervical region, indexed into `HeadTmjChoices` for the same reason as the occiput hint above.
+- **"DALMA" on a small animal is cranial technique 1 on C1.**
+  It is the equine name for the maneuver, and the doctors say it on canine and feline dictations too.
+  The small animal C1 choices have no option by that name, so the model either picked the nearest one and flagged it or salvaged the phrase into the cervical notes.
+  Carried as a hint on the small animal head and cervical region, indexed into `CervicalC1Choices`, and it tells the model not to flag the mapping, because the flag was the warning the doctor saw.
+  A region hint rather than a glossary entry because the word only ever names C1, so no other region needs to know it.
+  Equine has its own `DALMA left` and `DALMA right` options and needs nothing.
 - **A correction lands after the thing it corrects.**
   Dictation is spoken in one pass, so a speaker who misspeaks says the right version next: the retraction and what follows it replace what came immediately before.
   Written prose does the opposite, and reading it the written way inverts the finding rather than merely losing it — "occiput superior right no occiput superior left" is one finding, superior *left*, and was being parsed as superior *right* with the "no" attached forward to the left.
