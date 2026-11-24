@@ -259,13 +259,58 @@ namespace number_sequence.Controllers
             }
 
             daysSinceRecord.Events = daysSinceEvents;
-            daysSinceRecord.LastOccurrence = daysSinceRecord.Events.Any() ? daysSinceRecord.Events.Max(x => x.EventDate) : DateOnly.FromDateTime(daysSinceRecord.CreatedDate.UtcDateTime);
+            SetLastOccurrence(daysSinceRecord);
 
             daysSinceRecord.ModifiedDate = DateTimeOffset.UtcNow;
             _ = await nsContext.SaveChangesAsync(cancellationToken);
 
             return this.Ok(daysSinceRecord);
         }
+
+        /// <summary>
+        /// The event's row is removed explicitly, because the event's key to its days since is optional:
+        /// dropping it from <see cref="DaysSince.Events"/> alone would only null that key and leave the row behind.
+        /// </summary>
+        [HttpDelete("{id}/events/{eventId}"), RequiresToken]
+        public async Task<IActionResult> DeleteEventAsync(string id, long eventId, CancellationToken cancellationToken)
+        {
+            id = id.ToLowerInvariant();
+
+            using IServiceScope scope = this.serviceProvider.CreateScope();
+            using NsContext nsContext = scope.ServiceProvider.GetRequiredService<NsContext>();
+            DaysSince daysSinceRecord = await nsContext.DaysSinces
+                .Include(x => x.Events)
+                .SingleOrDefaultAsync(x => x.AccountName == this.User.Identity.Name && x.Id == id, cancellationToken);
+            if (daysSinceRecord == default)
+            {
+                return this.NotFound($"Days since [{id}] not found.");
+            }
+
+            DaysSinceEvent eventRecord = daysSinceRecord.Events.SingleOrDefault(x => x.Id == eventId);
+            if (eventRecord == default)
+            {
+                return this.NotFound($"Event id [{eventId}] not found on days since [{id}].");
+            }
+
+            _ = nsContext.Remove(eventRecord);
+            _ = daysSinceRecord.Events.Remove(eventRecord);
+            SetLastOccurrence(daysSinceRecord);
+            daysSinceRecord.ModifiedDate = DateTimeOffset.UtcNow;
+            _ = await nsContext.SaveChangesAsync(cancellationToken);
+
+            this.logger.LogInformation($"Deleted event from days since [{id}]: {eventRecord}");
+
+            // For pretty display, set the Value back to the join of the ValueLines
+            daysSinceRecord.Value = string.Join(' ', daysSinceRecord.ValueLine1, daysSinceRecord.ValueLine2, daysSinceRecord.ValueLine3, daysSinceRecord.ValueLine4).TrimEnd();
+
+            return this.Ok(daysSinceRecord);
+        }
+
+        /// <summary>
+        /// The counter runs from the latest event, or from creation once there are none.
+        /// </summary>
+        private static void SetLastOccurrence(DaysSince daysSince)
+            => daysSince.LastOccurrence = daysSince.Events.Any() ? daysSince.Events.Max(x => x.EventDate) : DateOnly.FromDateTime(daysSince.CreatedDate.UtcDateTime);
 
         [HttpGet, RequiresToken]
         public async Task<IActionResult> ListAsync(CancellationToken cancellationToken)

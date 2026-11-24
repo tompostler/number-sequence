@@ -58,9 +58,14 @@
     </div>
   </div>
 
+  @if (Model.ErrorMessage != null)
+  {
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+  }
+
   <div class="d-flex align-items-center gap-3 mb-3">
     <h5 class="mb-0">Event history</h5>
-    @if (User.Identity?.IsAuthenticated == true && Model.DaysSince.AccountName == User.Identity.Name)
+    @if (Model.IsOwner)
     {
       <a href="/ui/days-since/@Model.DaysSince.Id/add-event" class="btn btn-sm btn-primary">Add event</a>
     }
@@ -74,6 +79,10 @@
           <th class="text-nowrap">Date</th>
           <th class="text-nowrap text-center">Days ago</th>
           <th>Description</th>
+          @if (Model.IsOwner)
+          {
+            <th></th>
+          }
         </tr>
       </thead>
       <tbody>
@@ -84,6 +93,15 @@
             <td class="text-nowrap">@ev.EventDate.ToString("yyyy-MM-dd")</td>
             <td class="text-nowrap text-center">@daysAgo</td>
             <td>@ev.Description</td>
+            @if (Model.IsOwner)
+            {
+              <td class="text-nowrap text-end">
+                <form method="post" asp-page-handler="DeleteEvent" class="d-inline" data-confirm="Delete the @(ev.EventDate.ToString("yyyy-MM-dd")) event?" onsubmit="return confirm(this.dataset.confirm)">
+                  <input type="hidden" name="eventId" value="@ev.Id" />
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+              </td>
+            }
           </tr>
         }
       </tbody>

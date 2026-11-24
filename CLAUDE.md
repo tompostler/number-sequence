@@ -183,6 +183,14 @@ Constraints that will break things if forgotten:
   Copy the value into a local.
 - **The namespace and pages folder are `Libraries`, not `Library`**, because the root entity is `Library` and a type named like its own namespace breaks name resolution (CS0118).
 
+## Days since
+
+Full design notes: [`docs/days-since.md`](docs/days-since.md).
+Constraint that will break things if forgotten:
+
+- **`DaysSinceEvent`'s key to its days since is optional with no cascade, so removing an event means `nsContext.Remove` on the row.**
+  Dropping it from `DaysSince.Events` alone nulls the key and leaves an orphan row.
+
 ## Counts
 
 Full design notes: [`docs/counts.md`](docs/counts.md).
