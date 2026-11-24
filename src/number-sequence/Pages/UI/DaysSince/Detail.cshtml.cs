@@ -52,6 +52,21 @@ namespace number_sequence.Pages.UI.DaysSince
             return this.Redirect($"/ui/days-since/{id.ToLowerInvariant()}");
         }
 
+        public async Task<IActionResult> OnPostDeleteAsync(string id, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await this.nsClient.DaysSince.DeleteAsync(id, cancellationToken);
+            }
+            catch (NsTcpWtfClientException ex)
+            {
+                this.ErrorMessage = ex.Message;
+                return await this.LoadAsync(id, cancellationToken) ? this.Page() : this.NotFound();
+            }
+
+            return this.Redirect("/ui/days-since");
+        }
+
         private async Task<bool> LoadAsync(string id, CancellationToken cancellationToken)
         {
             id = id.ToLowerInvariant();

@@ -73,6 +73,18 @@ namespace TcpWtf.NumberSequence.Client
         }
 
         /// <summary>
+        /// Delete a days since with all of its events.
+        /// </summary>
+        public async Task DeleteAsync(string id, CancellationToken cancellationToken = default)
+        {
+            _ = await this.nsTcpWtfClient.SendRequestAsync(
+                () => new HttpRequestMessage(
+                    HttpMethod.Delete,
+                    $"dayssinces/{id}"),
+                cancellationToken);
+        }
+
+        /// <summary>
         /// Delete a single event from a days since, which moves its last occurrence back to the latest remaining event.
         /// </summary>
         public async Task<DaysSince> DeleteEventAsync(string id, long eventId, CancellationToken cancellationToken = default)

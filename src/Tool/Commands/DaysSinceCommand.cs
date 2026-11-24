@@ -82,6 +82,23 @@ namespace TcpWtf.NumberSequence.Tool.Commands
                 });
             rootCommand.Subcommands.Add(listCommand);
 
+            Command deleteCommand = new("delete", "Delete a days since with all of its events.")
+            {
+                stampOption,
+                verbosityOption,
+                idArgument,
+            };
+            deleteCommand.AddDeleteAliases();
+            deleteCommand.SetAction(
+                (parseResult, cancellationToken) =>
+                {
+                    Stamp stamp = parseResult.GetRequiredValue(stampOption);
+                    Verbosity verbosity = parseResult.GetRequiredValue(verbosityOption);
+                    string id = parseResult.GetRequiredValue(idArgument);
+                    return HandleDeleteAsync(id, stamp, verbosity);
+                });
+            rootCommand.Subcommands.Add(deleteCommand);
+
 
             Command eventCommand = new("event", "Create and manage days since events that reset the counter.");
             Argument<long> eventIdArgument = new("eventId") { Description = "The id of the event." };
@@ -203,6 +220,21 @@ namespace TcpWtf.NumberSequence.Tool.Commands
             List<Contracts.DaysSince> daysSinces = await client.DaysSince.ListAsync();
 
             PrintDaysSinces(daysSinces.ToArray());
+        }
+
+        private static async Task HandleDeleteAsync(string id, Stamp stamp, Verbosity verbosity)
+        {
+            NsTcpWtfClient client = new(new Logger<NsTcpWtfClient>(verbosity), TokenProvider.GetAsync, stamp);
+
+            Contracts.DaysSince daysSince = await client.DaysSince.GetAsync(id);
+            if (!Input.GetBool($"Delete days since [{daysSince.Id}] with its {daysSince.Events.Count} events? This can't be undone"))
+            {
+                Console.WriteLine("Not deleted.");
+                return;
+            }
+
+            await client.DaysSince.DeleteAsync(daysSince.Id);
+            Console.WriteLine($"Deleted days since [{daysSince.Id}].");
         }
 
         private static async Task HandleEventCreateAsync(string id, bool raw, Stamp stamp, Verbosity verbosity)
