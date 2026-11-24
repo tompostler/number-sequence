@@ -258,6 +258,13 @@ namespace number_sequence.Controllers
                 }
             }
 
+            Account account = await nsContext.Accounts.SingleAsync(x => x.Name == daysSince.AccountName, cancellationToken);
+            int eventLimit = TierLimits.DaysSinceEventsPerEvent[account.Tier];
+            if (daysSinceEvents.Count > eventLimit)
+            {
+                return this.Conflict($"Days since event history is full ({daysSinceEvents.Count}/{eventLimit}). Delete an event to make room.");
+            }
+
             daysSinceRecord.Events = daysSinceEvents;
             SetLastOccurrence(daysSinceRecord);
 

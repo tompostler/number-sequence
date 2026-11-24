@@ -21,6 +21,11 @@ The `DaysSinceEventCascade` migration deleted those orphans before making the ke
 Deleting a days since frees its id, so a new days since can take that url afterwards.
 The detail page puts it in a separate danger box below the event history rather than beside "Add event", so it isn't one mis-tap from the common action.
 
+## Event limit
+
+`TierLimits.DaysSinceEventsPerEvent` caps the events on one days since, and the api answers 409 to a request that would go over it.
+Unlike counts, there is no option to drop the oldest event instead.
+
 ## Caching
 
 The detail page sends `public, max-age=3600` only to viewers who don't own the sign, since a sign changes at most daily for them.
