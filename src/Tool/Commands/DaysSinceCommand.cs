@@ -141,8 +141,29 @@ namespace TcpWtf.NumberSequence.Tool.Commands
                     return HandleEventEditAsync(id, eventId, raw, stamp, verbosity);
                 });
 
+            Command eventDeleteCommand = new("delete", "Delete a days since event, which moves the counter back to the latest remaining one.")
+            {
+                stampOption,
+                verbosityOption,
+                idArgument,
+                eventIdArgument,
+                rawOption,
+            };
+            eventDeleteCommand.AddDeleteAliases();
+            eventDeleteCommand.SetAction(
+                (parseResult, cancellationToken) =>
+                {
+                    Stamp stamp = parseResult.GetRequiredValue(stampOption);
+                    Verbosity verbosity = parseResult.GetRequiredValue(verbosityOption);
+                    string id = parseResult.GetRequiredValue(idArgument);
+                    long eventId = parseResult.GetRequiredValue(eventIdArgument);
+                    bool raw = parseResult.GetValue(rawOption);
+                    return HandleEventDeleteAsync(id, eventId, raw, stamp, verbosity);
+                });
+
             eventCommand.Subcommands.Add(eventCreateCommand);
             eventCommand.Subcommands.Add(eventUpdateCommand);
+            eventCommand.Subcommands.Add(eventDeleteCommand);
             rootCommand.Subcommands.Add(eventCommand);
 
 
@@ -265,6 +286,28 @@ namespace TcpWtf.NumberSequence.Tool.Commands
             daysSinceEvent.Description = Input.GetString(nameof(daysSinceEvent.Description));
 
             daysSince = await client.DaysSince.UpdateAsync(daysSince);
+            PrintDaysSince(daysSince, raw);
+        }
+
+        private static async Task HandleEventDeleteAsync(string id, long eventId, bool raw, Stamp stamp, Verbosity verbosity)
+        {
+            NsTcpWtfClient client = new(new Logger<NsTcpWtfClient>(verbosity), TokenProvider.GetAsync, stamp);
+
+            Contracts.DaysSince daysSince = await client.DaysSince.GetAsync(id);
+            Contracts.DaysSinceEvent daysSinceEvent = daysSince.Events.SingleOrDefault(x => x.Id == eventId);
+            if (daysSinceEvent == default)
+            {
+                Console.WriteLine($"Event [{eventId}] not found on days since [{daysSince.Id}].");
+                return;
+            }
+
+            if (!Input.GetBool($"Delete event [{daysSinceEvent.Id}] from {daysSinceEvent.EventDate:yyyy-MM-dd}, \"{daysSinceEvent.Description}\"? This can't be undone"))
+            {
+                Console.WriteLine("Not deleted.");
+                return;
+            }
+
+            daysSince = await client.DaysSince.DeleteEventAsync(daysSince.Id, eventId);
             PrintDaysSince(daysSince, raw);
         }
 
