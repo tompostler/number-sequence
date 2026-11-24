@@ -186,10 +186,6 @@ Constraints that will break things if forgotten:
 ## Days since
 
 Full design notes: [`docs/days-since.md`](docs/days-since.md).
-Constraint that will break things if forgotten:
-
-- **`DaysSinceEvent`'s key to its days since is optional with no cascade, so removing an event means `nsContext.Remove` on the row.**
-  Dropping it from `DaysSince.Events` alone nulls the key and leaves an orphan row.
 
 ## Counts
 

@@ -267,10 +267,6 @@ namespace number_sequence.Controllers
             return this.Ok(daysSinceRecord);
         }
 
-        /// <summary>
-        /// The events are removed explicitly before the days since, because their key to it is optional with no cascade:
-        /// the database refuses to delete a days since that still has event rows pointing at it.
-        /// </summary>
         [HttpDelete("{id}"), RequiresToken]
         public async Task<IActionResult> DeleteAsync(string id, CancellationToken cancellationToken)
         {
@@ -287,7 +283,6 @@ namespace number_sequence.Controllers
             }
 
             int eventCount = daysSinceRecord.Events.Count;
-            nsContext.RemoveRange(daysSinceRecord.Events);
             _ = nsContext.Remove(daysSinceRecord);
             _ = await nsContext.SaveChangesAsync(cancellationToken);
 
@@ -295,10 +290,6 @@ namespace number_sequence.Controllers
             return this.NoContent();
         }
 
-        /// <summary>
-        /// The event's row is removed explicitly, because the event's key to its days since is optional:
-        /// dropping it from <see cref="DaysSince.Events"/> alone would only null that key and leave the row behind.
-        /// </summary>
         [HttpDelete("{id}/events/{eventId}"), RequiresToken]
         public async Task<IActionResult> DeleteEventAsync(string id, long eventId, CancellationToken cancellationToken)
         {
@@ -320,7 +311,6 @@ namespace number_sequence.Controllers
                 return this.NotFound($"Event id [{eventId}] not found on days since [{id}].");
             }
 
-            _ = nsContext.Remove(eventRecord);
             _ = daysSinceRecord.Events.Remove(eventRecord);
             SetLastOccurrence(daysSinceRecord);
             daysSinceRecord.ModifiedDate = DateTimeOffset.UtcNow;

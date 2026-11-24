@@ -9,17 +9,16 @@ It is exposed in the api (`/dayssinces`, also routed as `/days-since`), the Clie
 Every change to the events recomputes it: the latest remaining `EventDate`, or the creation date once there are no events.
 So deleting the latest event moves the counter back to the event before it, which is what correcting a mistaken entry should do.
 
-## Deleting an event
+## Deleting
 
-An event's key to its days since (`DaysSinceId`) is optional and has no cascade, a leftover of how the relationship was first mapped.
-Dropping an event from `DaysSince.Events` and saving only nulls that key, leaving an orphan row that nothing reads.
-So the delete endpoint removes the row itself rather than going through the collection.
-The full-object `PUT` still treats an event missing from the request as removed by dropping it from the collection, so it orphans the row.
+An event's key to its days since is required and cascades, so dropping an event from `DaysSince.Events` deletes its row, and deleting a days since deletes its events.
+Both the event delete endpoint and the full-object `PUT`, which treats an event missing from the request as removed, rely on that.
 
-## Deleting a days since
+It wasn't always: the relationship was first left to EF's conventions, which made the shadow key optional with no cascade.
+Dropping an event then only nulled its key, so every event removed through the `PUT` was left behind as an orphan row.
+The `DaysSinceEventCascade` migration deleted those orphans before making the key required, and its `Down` can't bring them back.
 
-Deleting a days since removes its events in the same save, because the missing cascade means the database refuses to delete one that still has event rows pointing at it.
-It is the only delete in the feature that frees the id, so a new days since can take that url afterwards.
+Deleting a days since frees its id, so a new days since can take that url afterwards.
 The detail page puts it in a separate danger box below the event history rather than beside "Add event", so it isn't one mis-tap from the common action.
 
 ## Caching

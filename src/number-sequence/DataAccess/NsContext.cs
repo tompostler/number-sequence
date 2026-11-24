@@ -488,6 +488,11 @@ namespace number_sequence.DataAccess
             _ = modelBuilder.Entity<DaysSinceEvent>()
                 .Property(x => x.ModifiedDate)
                 .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+            _ = modelBuilder.Entity<DaysSinceEvent>()
+                .HasOne(x => x.DaysSince)
+                .WithMany(x => x.Events)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
 
             _ = modelBuilder.Entity<Redirect>()
                 .Property(x => x.CreatedDate)

@@ -234,6 +234,7 @@ namespace number_sequence.Migrations
                         .HasDefaultValueSql("SYSDATETIMEOFFSET()");
 
                     b.Property<string>("DaysSinceId")
+                        .IsRequired()
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<string>("Description")
@@ -1309,7 +1310,9 @@ namespace number_sequence.Migrations
                 {
                     b.HasOne("TcpWtf.NumberSequence.Contracts.DaysSince", "DaysSince")
                         .WithMany("Events")
-                        .HasForeignKey("DaysSinceId");
+                        .HasForeignKey("DaysSinceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("DaysSince");
                 });
