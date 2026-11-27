@@ -13,7 +13,7 @@
   <style>
     .ns-theme-circle { display:inline-block; width:1rem; height:1rem; border-radius:50%; }
     .ns-theme-circle.active { outline:2px solid #0d6efd; outline-offset:2px; }
-    a.ns-theme-item.active { text-decoration:underline; color:#0d6efd !important; }
+    a.ns-theme-item.active, a.ns-time-item.active { text-decoration:underline; color:#0d6efd !important; }
   </style>
   <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
 </head>
@@ -83,6 +83,13 @@
                     <a href="#" class="ns-theme-item ns-theme-circle" data-theme="dark" title="Dark" style="background:#212529;border:1px solid #495057"></a>
                   </div>
                 </li>
+                <li>
+                  <div class="d-flex align-items-center gap-2 px-3 py-1">
+                    <span class="small text-muted">Times</span>
+                    <a href="#" class="ns-time-item small text-body text-decoration-none" data-time-mode="local">Local</a>
+                    <a href="#" class="ns-time-item small text-body text-decoration-none" data-time-mode="utc">UTC</a>
+                  </div>
+                </li>
                 <li><hr class="dropdown-divider" /></li>
                 <li><a class="dropdown-item" href="/ui/history">History</a></li>
                 <li><hr class="dropdown-divider" /></li>
@@ -122,6 +129,49 @@
         el.addEventListener('click', function (e) {
           e.preventDefault();
           applyTheme(el.getAttribute('data-theme'));
+        });
+      });
+    })();
+    // Times are rendered in UTC by DateTimeOffsetExtensions.ToTimeDisplay and rewritten here, so every page that uses it follows the menu's choice. See docs/local-times.md.
+    (function () {
+      var pad = function (n) { return String(n).padStart(2, '0'); };
+      function format(d, utc) {
+        if (utc) {
+          return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()) + ' ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+        }
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+      // The generic name ("CT", not "CST"/"CDT") is right for every row under one header, even across a daylight saving change.
+      function localZoneName() {
+        var options = [{ timeZoneName: 'shortGeneric' }, { timeZoneName: 'short' }];
+        for (var i = 0; i < options.length; i++) {
+          try {
+            var zone = new Intl.DateTimeFormat(undefined, options[i]).formatToParts(new Date()).find(function (p) { return p.type === 'timeZoneName'; });
+            if (zone) { return zone.value; }
+          } catch (e) { }
+        }
+        return 'local';
+      }
+      function applyTimeMode(mode) {
+        localStorage.setItem('ns-time', mode);
+        document.querySelectorAll('time[data-ns-time]').forEach(function (el) {
+          var d = new Date(el.getAttribute('datetime'));
+          el.textContent = format(d, mode === 'utc');
+          el.title = mode === 'utc' ? '' : format(d, true) + ' UTC';
+        });
+        var zoneName = mode === 'utc' ? 'UTC' : localZoneName();
+        document.querySelectorAll('[data-ns-time-zone]').forEach(function (el) {
+          el.textContent = zoneName;
+        });
+        document.querySelectorAll('.ns-time-item').forEach(function (el) {
+          el.classList.toggle('active', el.getAttribute('data-time-mode') === mode);
+        });
+      }
+      applyTimeMode(localStorage.getItem('ns-time') === 'utc' ? 'utc' : 'local');
+      document.querySelectorAll('.ns-time-item').forEach(function (el) {
+        el.addEventListener('click', function (e) {
+          e.preventDefault();
+          applyTimeMode(el.getAttribute('data-time-mode'));
         });
       });
     })();

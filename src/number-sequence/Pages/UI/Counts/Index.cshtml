@@ -20,8 +20,8 @@ else
       <tr>
         <th>Name</th>
         <th class="text-nowrap">Value</th>
-        <th class="text-nowrap">Created</th>
-        <th class="text-nowrap">Modified</th>
+        <th class="text-nowrap">Created (@DateTimeOffsetExtensions.TimeZoneLabel)</th>
+        <th class="text-nowrap">Modified (@DateTimeOffsetExtensions.TimeZoneLabel)</th>
       </tr>
     </thead>
     <tbody>
@@ -30,8 +30,8 @@ else
         <tr>
           <td><a href="/ui/counts/@c.Name">@c.Name</a></td>
           <td class="text-nowrap">@c.Value</td>
-          <td class="text-nowrap">@c.CreatedDate.ToString("yyyy-MM-dd HH:mm")</td>
-          <td class="text-nowrap">@c.ModifiedDate.ToString("yyyy-MM-dd HH:mm")</td>
+          <td class="text-nowrap">@c.CreatedDate.ToTimeDisplay()</td>
+          <td class="text-nowrap">@c.ModifiedDate.ToTimeDisplay()</td>
         </tr>
       }
     </tbody>

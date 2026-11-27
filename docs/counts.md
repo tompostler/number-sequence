@@ -31,7 +31,8 @@ A time in the future is a 400.
 There is no tolerance for clock skew, on purpose: an event even a minute in the future would make every ordinary increment in that minute look earlier than the latest event.
 Ordinary increments don't run the check at all and always record now.
 
-The time is normalized to UTC on the server, because the Tool parses a bare time with the local offset and the page labels every time as UTC.
+The time is normalized to UTC on the server, because the Tool parses a bare time with the local offset and every stored time is UTC.
+The pages show times in the browser's zone, as described in [`local-times.md`](local-times.md).
 The page's `datetime-local` input carries no zone, so its script converts the browser's local time to an ISO UTC string in a hidden `At` field on submit.
 Only "+ amount" takes a time; the "+1" button stays one tap for the common case, and an amount of 1 with a time covers the rest.
 

@@ -183,6 +183,15 @@ Constraints that will break things if forgotten:
   Copy the value into a local.
 - **The namespace and pages folder are `Libraries`, not `Library`**, because the root entity is `Library` and a type named like its own namespace breaks name resolution (CS0118).
 
+## Local times
+
+Full design notes: [`docs/local-times.md`](docs/local-times.md).
+Constraint that will break things if forgotten:
+
+- **Render a `DateTimeOffset` in a page through `ToTimeDisplay`, not `ToString`.**
+  The layout's script rewrites only the `<time data-ns-time>` elements it emits, so a time formatted by hand stays in UTC beside local ones with nothing to tell them apart.
+  The times carry no zone name, so their header (or the text right after them) needs `TimeZoneLabel`, or a local time reads as unlabeled.
+
 ## Days since
 
 Full design notes: [`docs/days-since.md`](docs/days-since.md).

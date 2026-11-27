@@ -52,9 +52,9 @@
   <div class="col-auto">
     <dl class="mb-0">
       <dt class="text-muted small">Created</dt>
-      <dd>@Model.Count.CreatedDate.ToString("yyyy-MM-dd HH:mm") UTC</dd>
+      <dd>@Model.Count.CreatedDate.ToTimeDisplay() @DateTimeOffsetExtensions.TimeZoneLabel</dd>
       <dt class="text-muted small">Modified</dt>
-      <dd class="mb-0">@Model.Count.ModifiedDate.ToString("yyyy-MM-dd HH:mm") UTC</dd>
+      <dd class="mb-0">@Model.Count.ModifiedDate.ToTimeDisplay() @DateTimeOffsetExtensions.TimeZoneLabel</dd>
     </dl>
   </div>
   <div class="col-auto">
@@ -95,10 +95,10 @@
         <th class="text-nowrap">ID</th>
         <th class="text-nowrap">Value</th>
         <th class="text-nowrap">+Amount</th>
-        <th class="text-nowrap">Date (UTC)</th>
+        <th class="text-nowrap">Date (@DateTimeOffsetExtensions.TimeZoneLabel)</th>
         @if (Model.ShowRecorded)
         {
-          <th class="text-nowrap">Recorded (UTC)</th>
+          <th class="text-nowrap">Recorded (@DateTimeOffsetExtensions.TimeZoneLabel)</th>
         }
       </tr>
     </thead>
@@ -109,10 +109,10 @@
           <td class="text-muted small">@e.Id</td>
           <td>@e.Value</td>
           <td class="text-muted">+@e.IncrementAmount</td>
-          <td class="text-nowrap">@e.EventDate.ToString("yyyy-MM-dd HH:mm")</td>
+          <td class="text-nowrap">@e.EventDate.ToTimeDisplay()</td>
           @if (Model.ShowRecorded)
           {
-            <td class="text-nowrap text-muted small">@(DetailModel.IsBackdated(e) ? e.CreatedDate.ToString("yyyy-MM-dd HH:mm") : "")</td>
+            <td class="text-nowrap text-muted small">@if (DetailModel.IsBackdated(e)) { @e.CreatedDate.ToTimeDisplay() }</td>
           }
         </tr>
       }
