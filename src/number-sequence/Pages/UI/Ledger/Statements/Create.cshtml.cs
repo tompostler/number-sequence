@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using number_sequence.Filters;
+using number_sequence.Utilities;
 using TcpWtf.NumberSequence.Client;
 using TcpWtf.NumberSequence.Contracts.Ledger;
 
@@ -33,8 +34,8 @@ namespace number_sequence.Pages.UI.Ledger.Statements
         {
             this.Statement = new Statement
             {
-                InvoiceStartDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(-1)),
-                InvoiceEndDate = DateOnly.FromDateTime(DateTime.UtcNow),
+                InvoiceStartDate = TimeZones.Today(this.Request).AddMonths(-1),
+                InvoiceEndDate = TimeZones.Today(this.Request),
             };
             await this.LoadDropdownsAsync(cancellationToken);
             return this.Page();

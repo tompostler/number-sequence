@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using number_sequence.Filters;
+using number_sequence.Utilities;
 using TcpWtf.NumberSequence.Client;
 using TcpWtf.NumberSequence.Contracts.Ledger;
 
@@ -34,7 +35,7 @@ namespace number_sequence.Pages.UI.Ledger.Invoices
                 return this.NotFound();
             }
 
-            this.Payment = new InvoicePayment { PaymentDate = DateOnly.FromDateTime(DateTime.UtcNow) };
+            this.Payment = new InvoicePayment { PaymentDate = TimeZones.Today(this.Request) };
             return this.Page();
         }
 

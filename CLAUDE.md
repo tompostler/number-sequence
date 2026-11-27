@@ -191,6 +191,8 @@ Constraint that will break things if forgotten:
 - **Render a `DateTimeOffset` in a page through `ToTimeDisplay` or `ToDateDisplay`, not `ToString`.**
   The layout's script rewrites only the `<time data-ns-time>` elements it emits, so a time formatted by hand stays in UTC beside local ones with nothing to tell them apart.
   The times carry no zone name, so their column header or `<dt>` (or the text right after them, where there is neither) needs `TimeZoneLabel`, or a local time reads as unlabeled.
+- **A date the UI defaults to, or compares against, today comes from `TimeZones.Today(Request)`, never `DateTime.UtcNow` or `DateTime.Now`.**
+  The server's clock is UTC, so either one is tomorrow on a US evening.
 
 ## Days since
 

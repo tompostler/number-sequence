@@ -167,8 +167,11 @@ namespace number_sequence.Pages.UI.Libraries
         public static string Borrower(LibraryLoan loan)
             => loan.BorrowerAccountName == null || loan.BorrowerAccountName == loan.BorrowerName ? loan.BorrowerName : $"{loan.BorrowerName} ({loan.BorrowerAccountName})";
 
-        public static bool IsOverdue(LibraryLoan loan)
-            => loan.ReturnedDate == null && loan.DueDate.HasValue && loan.DueDate.Value < DateOnly.FromDateTime(DateTime.UtcNow);
+        /// <summary>
+        /// Past due as of <paramref name="today"/>, which is the viewer's day from <see cref="Utilities.TimeZones.Today"/> so a loan isn't overdue from a US evening on its due date.
+        /// </summary>
+        public static bool IsOverdue(LibraryLoan loan, DateOnly today)
+            => loan.ReturnedDate == null && loan.DueDate.HasValue && loan.DueDate.Value < today;
 
         /// <summary>
         /// Date-only event times are midnight UTC of the date, so they show as a date with no conversion; see

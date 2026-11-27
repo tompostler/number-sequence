@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using number_sequence.Filters;
+using number_sequence.Utilities;
 using TcpWtf.NumberSequence.Client;
 using TcpWtf.NumberSequence.Contracts.Ledger;
 
@@ -31,7 +32,7 @@ namespace number_sequence.Pages.UI.Ledger.Invoices
 
         public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
         {
-            this.Invoice = new Invoice { DueDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30)) };
+            this.Invoice = new Invoice { DueDate = TimeZones.Today(this.Request).AddDays(30) };
             await this.LoadDropdownsAsync(cancellationToken);
             return this.Page();
         }

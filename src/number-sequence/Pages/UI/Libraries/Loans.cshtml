@@ -2,6 +2,7 @@
 @model number_sequence.Pages.UI.Libraries.LoansModel
 @{
   ViewData["Title"] = $"{Model.Library.Name} loans";
+  DateOnly today = number_sequence.Utilities.TimeZones.Today(Model.Request);
 }
 
 <div class="d-flex align-items-center gap-2 mb-3">
@@ -25,7 +26,7 @@ else
   <ul class="list-group mb-3">
     @foreach (LibraryLoan loan in Model.Loans)
     {
-      bool overdue = LibraryDisplay.IsOverdue(loan);
+      bool overdue = LibraryDisplay.IsOverdue(loan, today);
       <li class="list-group-item py-2">
         <div class="d-flex justify-content-between align-items-start gap-2">
           <div>

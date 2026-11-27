@@ -3,6 +3,7 @@
   LibraryItem item = Model.Item;
   string byline = LibraryDisplay.Byline(item);
   List<LibraryLoan> openLoans = item.Copies?.Select(LibraryDisplay.OpenLoan).Where(x => x != null).ToList() ?? [];
+  DateOnly today = number_sequence.Utilities.TimeZones.Today(ViewContext.HttpContext.Request);
 }
 
 <a href="/ui/library/@item.LibraryId/items/@item.Id" class="list-group-item list-group-item-action py-2">
@@ -39,7 +40,7 @@
       </div>
       @foreach (LibraryLoan loan in openLoans)
       {
-        <div class="small @(LibraryDisplay.IsOverdue(loan) ? "text-danger" : "text-warning-emphasis")">
+        <div class="small @(LibraryDisplay.IsOverdue(loan, today) ? "text-danger" : "text-warning-emphasis")">
           On loan to @loan.BorrowerName@(loan.DueDate.HasValue ? $", due {loan.DueDate:yyyy-MM-dd}" : "")
         </div>
       }

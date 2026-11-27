@@ -83,7 +83,7 @@ namespace number_sequence.Pages.UI.Chiro
 
         public virtual IActionResult OnGet()
         {
-            this.DateOfService = DateOnly.FromDateTime(DateTime.Now);
+            this.DateOfService = TimeZones.Today(this.Request);
             this.DataEntryStartedAt = DateTimeOffset.UtcNow;
             return this.Page();
         }

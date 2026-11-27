@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using number_sequence.Filters;
+using number_sequence.Utilities;
 using TcpWtf.NumberSequence.Client;
 using TcpWtf.NumberSequence.Contracts;
 
@@ -41,7 +42,7 @@ namespace number_sequence.Pages.UI.DaysSince
             }
 
             this.DaysSince = daysSince;
-            this.Event = new DaysSinceEvent { EventDate = DateOnly.FromDateTime(DateTime.UtcNow) };
+            this.Event = new DaysSinceEvent { EventDate = TimeZones.Today(this.Request) };
             return this.Page();
         }
 

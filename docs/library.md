@@ -309,7 +309,7 @@ It does allow changing `ItemId` to another item in the same library: that is how
 - **Disposed copies** can't be moved or lent; restore one first.
 - **Copies on loan** can't be marked missing or disposed, because the borrower has them.
 - **Dates:** a loan's due date can't precede its loan date, and a return date can't precede the loan date.
-  Both dates default to today (UTC).
+  Both dates default to the viewer's today ([`local-times.md`](local-times.md)).
 - **Copy limit:** `LibraryCopiesPerLibrary` uses the **owner's** tier, since an editor adds to someone else's library.
 - **Leaving a library:** anyone can delete their own share, so a library can be left without the owner.
   Only the owner can delete anyone else's.

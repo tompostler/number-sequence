@@ -2,6 +2,7 @@
 @model number_sequence.Pages.UI.DaysSince.IndexModel
 @{
   ViewData["Title"] = "My Days Since";
+  DateOnly today = number_sequence.Utilities.TimeZones.Today(Model.Request);
 }
 
 <div class="d-flex align-items-center gap-3 mb-4">
@@ -27,7 +28,7 @@ else
     <tbody>
       @foreach (var ds in Model.DaysSinces)
       {
-        var dayCount = (int)(DateTime.UtcNow - ds.LastOccurrence.ToDateTime(new(), DateTimeKind.Utc)).TotalDays;
+        var dayCount = today.DayNumber - ds.LastOccurrence.DayNumber;
         var dayWord = dayCount == 1 ? "day" : "days";
         <tr>
           <td><a href="/ui/days-since/@ds.Id">@ds.Id</a></td>

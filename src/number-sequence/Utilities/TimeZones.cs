@@ -35,6 +35,16 @@ namespace number_sequence.Utilities
         }
 
         /// <summary>
+        /// Today in the viewer's zone from <see cref="CookieName"/>, for a date the server defaults or compares against.
+        /// The server's own clock is UTC, which is already tomorrow on a US evening.
+        /// </summary>
+        public static DateOnly Today(HttpRequest request)
+        {
+            _ = TryResolve(FromCookie(request), out TimeZoneInfo zone);
+            return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, zone).DateTime);
+        }
+
+        /// <summary>
         /// A time's offset as <c>UTC-06:00</c>, for a label on a server-drawn chart.
         /// .NET has no zone abbreviations, and a full name such as "Central Standard Time" more than doubles the label.
         /// </summary>

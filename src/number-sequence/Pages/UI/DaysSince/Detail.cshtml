@@ -88,7 +88,7 @@
       <tbody>
         @foreach (var ev in Model.DaysSince.Events.OrderByDescending(e => e.EventDate))
         {
-          var daysAgo = (int)(DateTime.UtcNow - ev.EventDate.ToDateTime(new(), DateTimeKind.Utc)).TotalDays;
+          var daysAgo = Model.Today.DayNumber - ev.EventDate.DayNumber;
           <tr>
             <td class="text-nowrap">@ev.EventDate.ToString("yyyy-MM-dd")</td>
             <td class="text-nowrap text-center">@daysAgo</td>

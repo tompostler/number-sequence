@@ -5,7 +5,8 @@
   ViewData["Title"] = item.Title;
   string byline = LibraryDisplay.Byline(item);
   List<string> attributes = LibraryDisplay.Attributes(item.Attributes);
-  string today = DateOnly.FromDateTime(DateTime.UtcNow).ToString("yyyy-MM-dd");
+  DateOnly localToday = number_sequence.Utilities.TimeZones.Today(Model.Request);
+  string today = localToday.ToString("yyyy-MM-dd");
   Dictionary<long, int> copyNumbers = item.Copies.Select((c, i) => (c.Id, i + 1)).ToDictionary(x => x.Id, x => x.Item2);
 }
 
@@ -82,7 +83,7 @@
       <div class="small">@LibraryDisplay.LocationPath(Model.Paths, copy.LocationId)</div>
       @if (openLoan != null)
       {
-        <div class="small @(LibraryDisplay.IsOverdue(openLoan) ? "text-danger fw-semibold" : "text-warning-emphasis")">
+        <div class="small @(LibraryDisplay.IsOverdue(openLoan, localToday) ? "text-danger fw-semibold" : "text-warning-emphasis")">
           On loan to @LibraryDisplay.Borrower(openLoan) since @openLoan.LoanedDate.ToString("yyyy-MM-dd")@(openLoan.DueDate.HasValue ? $", due {openLoan.DueDate:yyyy-MM-dd}" : "")
         </div>
       }

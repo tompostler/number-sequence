@@ -23,6 +23,18 @@ Converting it still matters, because a UTC date is a day ahead for every row rec
 It takes no zone label, because the reader of a day rarely cares which zone it's in, and the full UTC time is in its hover title in both modes.
 `DateOnly` values (due, paid and payment dates, statement periods, library loan and acquired dates) are calendar dates with no zone, so they stay on `ToString`.
 
+## Today on the server
+
+A date input the server defaults from today (library lend and return, ledger create-invoice, add-payment and create-statement, days-since add-event, the chiro forms' date of service) gets it from `TimeZones.Today`, which reads the same cookie.
+The server's clock is UTC, so `DateTime.UtcNow`, or `DateTime.Now` on App Service, which sets no `TZ`, is already tomorrow on a US evening.
+Anything the server compares against today takes the same day: the library's overdue flag, and the days-since counts.
+Before that, a loan showed as overdue from about 6pm Central on its due date, and a days-since count went up at UTC midnight.
+It follows the menu, so in UTC mode the default is the UTC day.
+The chiro date-of-service validator still uses the server's day, because it already allows a day ahead and only rejects dates far outside the visit.
+
+A first version fixed the inputs in the browser instead, with an attribute that told the layout's script which UTC day each default came from so it could move the value.
+It needed a property on every page model, an attribute on every input, and a rule to leave it off a form shown again after a failed post, all to correct a value the server could have computed right from the cookie.
+
 ## Limits
 
 The script runs once, when the page loads.
