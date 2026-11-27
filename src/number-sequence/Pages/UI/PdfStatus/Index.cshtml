@@ -4,20 +4,9 @@
   ViewData["Title"] = "PDF Status";
 }
 
-<script>
-  if (!new URLSearchParams(window.location.search).has('HoursOffset')) {
-    var offset = -new Date().getTimezoneOffset() / 60;
-    var url = new URL(window.location);
-    url.searchParams.set('HoursOffset', offset);
-    window.location.replace(url);
-  }
-</script>
-
 <div class="d-flex align-items-center gap-3 mb-4">
   <h2 class="mb-0">PDF Status</h2>
   <form method="get" class="d-flex align-items-center gap-2">
-    <label for="HoursOffset" class="form-label mb-0">UTC offset</label>
-    <input id="HoursOffset" name="HoursOffset" type="number" step="0.5" value="@Model.HoursOffset" class="form-control form-control-sm" style="width:6rem" />
     <label for="TakeAmount" class="form-label mb-0">Take</label>
     <input id="TakeAmount" name="TakeAmount" type="number" step="1" min="1" value="@Model.TakeAmount" class="form-control form-control-sm" style="width:6rem" />
     <label for="DaysLookback" class="form-label mb-0">Days lookback</label>
@@ -41,8 +30,8 @@
           <tr>
             <th class="text-nowrap">ID</th>
             <th class="text-nowrap">Account</th>
-            <th class="text-nowrap">Recorded</th>
-            <th class="text-nowrap">Processed</th>
+            <th class="text-nowrap">Recorded (@DateTimeOffsetExtensions.TimeZoneLabel)</th>
+            <th class="text-nowrap">Processed (@DateTimeOffsetExtensions.TimeZoneLabel)</th>
             <th class="text-nowrap" title="Form opened to submitted">Entry</th>
             <th class="text-nowrap" title="Dictation parsed to submitted">Review</th>
             <th class="text-nowrap" title="Submitted to pdf generated">Delay</th>
@@ -92,8 +81,8 @@
           <tr>
             <th class="text-nowrap">ID</th>
             <th class="text-nowrap">Account</th>
-            <th class="text-nowrap">Data entered</th>
-            <th class="text-nowrap">Recorded</th>
+            <th class="text-nowrap">Data entered (@DateTimeOffsetExtensions.TimeZoneLabel)</th>
+            <th class="text-nowrap">Recorded (@DateTimeOffsetExtensions.TimeZoneLabel)</th>
             <th class="text-nowrap">Delay</th>
             <th class="text-nowrap">Attempt</th>
           </tr>
@@ -134,8 +123,8 @@
             <th class="text-nowrap">Recipient</th>
             <th class="text-nowrap">Attachment</th>
             <th class="text-nowrap">Size</th>
-            <th class="text-nowrap">Created</th>
-            <th class="text-nowrap">Processed</th>
+            <th class="text-nowrap">Created (@DateTimeOffsetExtensions.TimeZoneLabel)</th>
+            <th class="text-nowrap">Processed (@DateTimeOffsetExtensions.TimeZoneLabel)</th>
             <th class="text-nowrap">Delay</th>
           </tr>
         </thead>
@@ -199,12 +188,12 @@
 
   <h5>Chiro Forms Per Clinic</h5>
   <div class="mb-4">
-    <img src="/ui/pdf-status/chart?daysLookback=@Model.DaysLookback&hoursOffset=@Model.HoursOffset&groupBy=Clinic" class="img-fluid" alt="Chiro forms per clinic chart" />
+    <img src="/ui/pdf-status/chart?daysLookback=@Model.DaysLookback&groupBy=Clinic" class="img-fluid" alt="Chiro forms per clinic chart" />
   </div>
 
   <h5>Chiro Forms Per Account</h5>
   <div class="mb-4">
-    <img src="/ui/pdf-status/chart?daysLookback=@Model.DaysLookback&hoursOffset=@Model.HoursOffset&groupBy=Account" class="img-fluid" alt="Chiro forms per account chart" />
+    <img src="/ui/pdf-status/chart?daysLookback=@Model.DaysLookback&groupBy=Account" class="img-fluid" alt="Chiro forms per account chart" />
   </div>
 }
 

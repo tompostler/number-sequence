@@ -56,7 +56,7 @@ The "Chiro Forms Per Clinic" section renders a PNG stacked bar chart, one bar pe
 It follows the same pattern as the counts detail chart (`Pages/UI/Counts/Chart.cshtml`): a plain `<img>` tag pointing at a dedicated Razor Page (`/ui/pdf-status/chart`) that calls the Client, which calls `GET pdfstatus/chart` on `PdfStatusController`, which draws the plot with ScottPlot and returns `image/png`.
 The browser fetches it as a second request after the table-driven part of the page has already rendered - there is no JS charting library and no JSON chart-data endpoint anywhere in this codebase.
 
-The chart counts from `ChiroRecords` (`RecordedAt` bucketed to the local day via `hoursOffset`, one row per form submission), not from `ChiroEmailBatches`.
+The chart counts from `ChiroRecords` (`RecordedAt` bucketed to the viewer's local day via `timeZone`, one row per form submission), not from `ChiroEmailBatches`.
 `ChiroEmailBatches` has a real indexed `ClinicAbbreviation` column and is cheaper to query, but it's a downstream artifact of pdf generation, not the submission itself: it gets a duplicate row per CC recipient, and a record whose `ClinicAbbreviation` was never set is simply absent.
 Counting `ChiroRecords` instead answers "forms filled out per clinic," matching what the section title says, at the cost of deserializing every row's `InputJson` per request to read `ClinicAbbreviation` (it isn't an indexed column - see `ChiroRecord`).
 Volumes are small enough that this is fine; don't switch to `ChiroEmailBatches` to save the deserialization without also renaming the section, since the two sources measure different things.

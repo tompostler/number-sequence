@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using number_sequence.Filters;
+using number_sequence.Utilities;
 using TcpWtf.NumberSequence.Client;
 using TcpWtf.NumberSequence.Contracts;
 
@@ -16,11 +17,11 @@ namespace number_sequence.Pages.UI.PdfStatus
             this.nsClient = nsClient;
         }
 
-        public async Task<IActionResult> OnGetAsync(int daysLookback, double hoursOffset, ChiroChartGrouping groupBy, CancellationToken cancellationToken)
+        public async Task<IActionResult> OnGetAsync(int daysLookback, ChiroChartGrouping groupBy, CancellationToken cancellationToken)
         {
             byte[] bytes = await this.nsClient.PdfStatus.GetChartAsync(
+                timeZone: TimeZones.FromCookie(this.Request),
                 daysLookback: daysLookback,
-                hoursOffset: hoursOffset,
                 width: 1440,
                 height: 720,
                 groupBy: groupBy,

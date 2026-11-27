@@ -30,10 +30,15 @@ namespace number_sequence.Controllers
 
         [HttpGet]
         public async Task<IActionResult> GetAsync(
-            [FromQuery] double hoursOffset = 0,
             [FromQuery] int takeAmount = 20,
-            [FromQuery] int daysLookback = 30)
+            [FromQuery] int daysLookback = 30,
+            [FromQuery] string timeZone = null)
         {
+            if (!TimeZones.TryResolve(timeZone, out TimeZoneInfo zone))
+            {
+                return this.BadRequest($"Time zone [{timeZone}] is not recognized.");
+            }
+
             using IServiceScope scope = this.serviceProvider.CreateScope();
             using NsContext nsContext = scope.ServiceProvider.GetRequiredService<NsContext>();
 
@@ -162,6 +167,7 @@ namespace number_sequence.Controllers
                     : $"{bytes / 1_000.0:N2} KB";
 
             const string dateTimeFormat = "yyyy-MM-dd HH:mm:ss";
+            string local(DateTimeOffset? time) => time.HasValue ? TimeZoneInfo.ConvertTime(time.Value, zone).ToString(dateTimeFormat) : null;
             string chiroRecordsTimeSpanFormat = determineTimeSpanFormat(chiroRecords.Select(chiroRecordDelay));
             // Entry and review share a format so the two columns line up against each other.
             string chiroRecordsEntryTimeSpanFormat = determineTimeSpanFormat(
@@ -183,8 +189,8 @@ namespace number_sequence.Controllers
                         Subject = x.Subject,
                         AttachmentName = x.AttachmentName,
                         FileLength = formatFileLength(x.FileLength),
-                        CreatedDate = x.CreatedDate.AddHours(hoursOffset).ToString(dateTimeFormat),
-                        ProcessedAt = x.ProcessedAt?.AddHours(hoursOffset).ToString(dateTimeFormat),
+                        CreatedDate = local(x.CreatedDate),
+                        ProcessedAt = local(x.ProcessedAt),
                         Delay = emailDocumentDelay(x).ToString(timeSpanFormat),
                     })
                     .ToList();
@@ -197,10 +203,10 @@ namespace number_sequence.Controllers
                     {
                         Id = x.RowId,
                         AccountName = x.AccountName,
-                        DataEnteredAt = x.DataEnteredAt.AddHours(hoursOffset).ToString(dateTimeFormat),
-                        DictationParsedAt = x.DictationParsedAt?.AddHours(hoursOffset).ToString(dateTimeFormat),
-                        RecordedAt = x.RecordedAt.AddHours(hoursOffset).ToString(dateTimeFormat),
-                        ProcessedAt = x.ProcessedAt?.AddHours(hoursOffset).ToString(dateTimeFormat),
+                        DataEnteredAt = local(x.DataEnteredAt),
+                        DictationParsedAt = local(x.DictationParsedAt),
+                        RecordedAt = local(x.RecordedAt),
+                        ProcessedAt = local(x.ProcessedAt),
                         EntryTime = chiroRecordEntryTime(x).ToString(chiroRecordsEntryTimeSpanFormat),
                         ReviewTime = chiroRecordReviewTime(x)?.ToString(chiroRecordsEntryTimeSpanFormat),
                         Delay = chiroRecordDelay(x).ToString(chiroRecordsTimeSpanFormat),
@@ -218,8 +224,8 @@ namespace number_sequence.Controllers
                         Recipient = x.ClinicAbbreviation ?? x.CcEmail,
                         AttachmentName = x.AttachmentName,
                         FileLength = formatFileLength(x.FileLength),
-                        CreatedDate = x.CreatedDate.AddHours(hoursOffset).ToString(dateTimeFormat),
-                        ProcessedAt = x.ProcessedAt?.AddHours(hoursOffset).ToString(dateTimeFormat),
+                        CreatedDate = local(x.CreatedDate),
+                        ProcessedAt = local(x.ProcessedAt),
                         Delay = (x.ProcessedAt ?? DateTimeOffset.UtcNow).Subtract(x.CreatedDate).ToString(chiroBatchTimeSpanFormat),
                     })
                     .ToList(),
@@ -228,8 +234,8 @@ namespace number_sequence.Controllers
                     {
                         Id = x.RowId,
                         AccountName = x.AccountName,
-                        DataEnteredAt = x.DataEnteredAt.AddHours(hoursOffset).ToString(dateTimeFormat),
-                        RecordedAt = x.RecordedAt.AddHours(hoursOffset).ToString(dateTimeFormat),
+                        DataEnteredAt = local(x.DataEnteredAt),
+                        RecordedAt = local(x.RecordedAt),
                         Delay = chiroRecordDelay(x).ToString(pendingChiroRecordsTimeSpanFormat),
                         ProcessAttempt = x.ProcessAttempt,
                     })
@@ -252,12 +258,17 @@ namespace number_sequence.Controllers
         [HttpGet("chart")]
         public async Task<IActionResult> GetChartAsync(
             [FromQuery] int daysLookback = 30,
-            [FromQuery] double hoursOffset = 0,
             [FromQuery] int width = 2560,
             [FromQuery] int height = 1440,
             [FromQuery] ChiroChartGrouping groupBy = ChiroChartGrouping.Clinic,
+            [FromQuery] string timeZone = null,
             CancellationToken cancellationToken = default)
         {
+            if (!TimeZones.TryResolve(timeZone, out TimeZoneInfo zone))
+            {
+                return this.BadRequest($"Time zone [{timeZone}] is not recognized.");
+            }
+
             if (!this.User.IsInRole(AccountRoles.Admin) && !this.User.IsInRole(AccountRoles.Chiro))
             {
                 return this.Forbid();
@@ -314,12 +325,13 @@ namespace number_sequence.Controllers
             }
 
             Dictionary<(DateTime Day, string Group), int> byDayAndGroup = chiroRecords
-                .GroupBy(r => (Day: r.RecordedAt.AddHours(hoursOffset).Date, r.Group))
+                .GroupBy(r => (Day: TimeZoneInfo.ConvertTime(r.RecordedAt, zone).Date, r.Group))
                 .ToDictionary(g => g.Key, g => g.Count());
 
             // Every day in the window gets a position, even with zero forms, so gaps between
             // productive days are visible instead of the bars silently compressing together.
-            DateTime todayLocal = DateTimeOffset.UtcNow.AddHours(hoursOffset).Date;
+            DateTimeOffset generated = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, zone);
+            DateTime todayLocal = generated.Date;
             List<DateTime> days = Enumerable.Range(0, daysLookback)
                 .Select(i => todayLocal.AddDays(i - daysLookback + 1))
                 .ToList();
@@ -386,7 +398,7 @@ namespace number_sequence.Controllers
             legendPanel.Legend.Orientation = ScottPlot.Orientation.Horizontal;
 
             plot.Title($"Chiro forms per {(groupBy == ChiroChartGrouping.Account ? "account" : "clinic")}, last {daysLookback} days ({totalByGroup.Values.Sum()})");
-            _ = plot.Add.Annotation($"Generated {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC", ScottPlot.Alignment.UpperLeft);
+            _ = plot.Add.Annotation($"Generated {generated:yyyy-MM-dd HH:mm:ss} {TimeZones.OffsetLabel(generated)}", ScottPlot.Alignment.UpperLeft);
 
             byte[] bytes = plot.GetImage(width, height).GetImageBytes();
             return this.File(bytes, "image/png");

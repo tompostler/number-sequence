@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using number_sequence.Filters;
+using number_sequence.Utilities;
 using TcpWtf.NumberSequence.Client;
 using TcpWtf.NumberSequence.Contracts;
 
@@ -25,9 +26,6 @@ namespace number_sequence.Pages.UI.PdfStatus
         public bool ShowUnclassified => this.User.IsInRole(AccountRoles.Admin) && this.Status.UnclassifiedEmailDocuments.Count > 0;
 
         [FromQuery]
-        public double HoursOffset { get; set; } = 0;
-
-        [FromQuery]
         public int TakeAmount { get; set; } = 20;
 
         [FromQuery]
@@ -36,7 +34,7 @@ namespace number_sequence.Pages.UI.PdfStatus
         public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
         {
             this.Status = await this.nsClient.PdfStatus.GetAsync(
-                hoursOffset: this.HoursOffset,
+                timeZone: TimeZones.FromCookie(this.Request),
                 takeAmount: this.TakeAmount,
                 daysLookback: this.DaysLookback,
                 cancellationToken: cancellationToken);

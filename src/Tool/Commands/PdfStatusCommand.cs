@@ -57,7 +57,7 @@ namespace TcpWtf.NumberSequence.Tool.Commands
 
             if (chart != null)
             {
-                byte[] bytes = await client.PdfStatus.GetChartAsync(daysLookback, TimeZoneInfo.Local.BaseUtcOffset.TotalHours, groupBy: chartGroupBy);
+                byte[] bytes = await client.PdfStatus.GetChartAsync(TimeZoneInfo.Local.Id, daysLookback, groupBy: chartGroupBy);
                 if (bytes == null)
                 {
                     Console.WriteLine("No chiro records to chart.");
@@ -70,7 +70,7 @@ namespace TcpWtf.NumberSequence.Tool.Commands
                 return;
             }
 
-            PdfStatus pdfStatus = await client.PdfStatus.GetAsync(TimeZoneInfo.Local.BaseUtcOffset.TotalHours, takeAmount, daysLookback);
+            PdfStatus pdfStatus = await client.PdfStatus.GetAsync(TimeZoneInfo.Local.Id, takeAmount, daysLookback);
 
             Console.WriteLine();
 
