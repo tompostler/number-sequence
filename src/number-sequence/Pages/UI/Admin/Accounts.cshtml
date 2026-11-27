@@ -67,7 +67,7 @@
               }
             </div>
           </td>
-          <td class="text-nowrap">@account.CreatedDate.ToString("yyyy-MM-dd")</td>
+          <td class="text-nowrap">@account.CreatedDate.ToDateDisplay()</td>
           <td>
             <form method="post" asp-page-handler="Update" id="@formId">
               <input type="hidden" name="name" value="@account.Name" />

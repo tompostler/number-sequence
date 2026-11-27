@@ -21,7 +21,7 @@ Each time is still converted with its own date's offset.
 `ToDateDisplay` is the same element with `data-ns-date`, for lists that show a timestamp as a day (the ledger's Created and Modified columns).
 Converting it still matters, because a UTC date is a day ahead for every row recorded in a US evening.
 It takes no zone label, because the reader of a day rarely cares which zone it's in, and the full UTC time is in its hover title in both modes.
-`DateOnly` values (due, paid and payment dates, statement periods) are calendar dates with no zone, so they stay on `ToString`.
+`DateOnly` values (due, paid and payment dates, statement periods, library loan and acquired dates) are calendar dates with no zone, so they stay on `ToString`.
 
 ## Limits
 
@@ -54,4 +54,4 @@ It changes the published contract's property types, so it waits for a major vers
 
 Replace `.ToString("yyyy-MM-dd HH:mm")` on a `DateTimeOffset` with `.ToTimeDisplay()`, and put `@DateTimeOffsetExtensions.TimeZoneLabel` where the header said "UTC", as in `Date (@DateTimeOffsetExtensions.TimeZoneLabel)`.
 Use `.ToDateDisplay()` instead where the column only has room for `yyyy-MM-dd`.
-Pages converted so far: counts and ledger.
+Pages converted so far: counts, ledger, pdf status, library scan sessions and admin accounts.

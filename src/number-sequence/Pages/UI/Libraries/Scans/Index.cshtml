@@ -52,7 +52,7 @@
           <div class="d-flex justify-content-between align-items-center gap-2">
             <div>
               <div class="fw-semibold">@LibraryDisplay.LocationPath(Model.Paths, session.LocationId)</div>
-              <div class="small text-muted">@session.Entries.Count scanned · started @session.CreatedDate.ToString("yyyy-MM-dd") by @session.AccountName</div>
+              <div class="small text-muted">@session.Entries.Count scanned · started @session.CreatedDate.ToDateDisplay() by @session.AccountName</div>
             </div>
             <div class="d-flex gap-1 flex-shrink-0">
               @if (Model.CanEdit)
@@ -75,7 +75,7 @@
       {
         <a href="/ui/library/@Model.Library.Id/scans/@session.Id/reconcile" class="list-group-item list-group-item-action py-2">
           <div>@LibraryDisplay.LocationPath(Model.Paths, session.LocationId)</div>
-          <div class="small text-muted">@session.Entries.Count scanned · applied @session.CompletedDate?.ToString("yyyy-MM-dd") by @session.AccountName</div>
+          <div class="small text-muted">@session.Entries.Count scanned · applied @session.CompletedDate?.ToDateDisplay() by @session.AccountName</div>
         </a>
       }
     </div>

@@ -16,10 +16,10 @@
   <h2 class="mb-0 text-truncate">@Model.LocationPath</h2>
 </div>
 <div class="small text-muted mb-3">
-  @Model.Session.Entries.Count scanned by @Model.Session.AccountName, started @Model.Session.CreatedDate.ToString("yyyy-MM-dd")
+  @Model.Session.Entries.Count scanned by @Model.Session.AccountName, started @Model.Session.CreatedDate.ToDateDisplay()
   @if (Model.Applied)
   {
-    @($" · applied {Model.Session.CompletedDate:yyyy-MM-dd}")
+    <text>· applied @Model.Session.CompletedDate?.ToDateDisplay()</text>
   }
 </div>
 
