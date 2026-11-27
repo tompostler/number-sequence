@@ -255,7 +255,7 @@ namespace TcpWtf.NumberSequence.Tool.Commands
 
             if (chart != null)
             {
-                byte[] bytes = await client.Count.GetChartAsync(name, from, to);
+                byte[] bytes = await client.Count.GetChartAsync(name, TimeZoneInfo.Local.Id, from, to);
                 if (bytes == null)
                 {
                     Console.WriteLine("No events to chart.");

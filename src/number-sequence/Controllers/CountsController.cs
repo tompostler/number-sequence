@@ -214,8 +214,15 @@ namespace number_sequence.Controllers
         }
 
         [HttpGet("{name}/chart")]
-        public async Task<IActionResult> GetChartAsync(string name, [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to, [FromQuery] int width = 2560, [FromQuery] int height = 1440, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> GetChartAsync(string name, [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to, [FromQuery] int width = 2560, [FromQuery] int height = 1440, [FromQuery] string timeZone = null, CancellationToken cancellationToken = default)
         {
+            // A zone rather than a fixed offset, because a count's history can span a daylight saving change.
+            TimeZoneInfo zone = TimeZoneInfo.Utc;
+            if (!string.IsNullOrWhiteSpace(timeZone) && !TimeZoneInfo.TryFindSystemTimeZoneById(timeZone, out zone))
+            {
+                return this.BadRequest($"Time zone [{timeZone}] is not recognized.");
+            }
+
             using IServiceScope scope = this.serviceProvider.CreateScope();
             using NsContext nsContext = scope.ServiceProvider.GetRequiredService<NsContext>();
 
@@ -254,7 +261,7 @@ namespace number_sequence.Controllers
 
             ScottPlot.Plot plot = new();
             ScottPlot.Plottables.Scatter scatter = plot.Add.Scatter(
-                events.Select(x => x.EventDate.UtcDateTime).ToList(),
+                events.Select(x => TimeZoneInfo.ConvertTime(x.EventDate, zone).DateTime).ToList(),
                 events.Select(x => x.Value).ToList());
             scatter.LegendText = name;
 
@@ -264,7 +271,10 @@ namespace number_sequence.Controllers
             plot.Axes.SetLimitsY(0, plot.Axes.GetLimits().Top);
 
             plot.Title($"Count: {name}");
-            _ = plot.Add.Annotation($"Generated {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC", ScottPlot.Alignment.UpperLeft);
+            // The offset rather than the zone's name: .NET has no abbreviation, and a full name such as "Central Standard Time" more than doubles the label.
+            DateTimeOffset generated = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, zone);
+            string offset = $"UTC{(generated.Offset < TimeSpan.Zero ? "-" : "+")}{generated.Offset:hh\\:mm}";
+            _ = plot.Add.Annotation($"Generated {generated:yyyy-MM-dd HH:mm:ss} {offset}", ScottPlot.Alignment.UpperLeft);
 
             byte[] bytes = plot.GetImage(width, height).GetImageBytes();
             return this.File(bytes, "image/png");

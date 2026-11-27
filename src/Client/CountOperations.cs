@@ -132,10 +132,17 @@ namespace TcpWtf.NumberSequence.Client
         }
 
         /// <summary>
-        /// Get a PNG chart of the count value over time, optionally filtered by date range.
+        /// Get a PNG chart of the count value over time in UTC, optionally filtered by date range.
         /// Returns null if there are no events.
         /// </summary>
-        public async Task<byte[]> GetChartAsync(string name, DateTimeOffset? from = null, DateTimeOffset? to = null, int width = 2560, int height = 1440, CancellationToken cancellationToken = default)
+        public Task<byte[]> GetChartAsync(string name, DateTimeOffset? from = null, DateTimeOffset? to = null, int width = 2560, int height = 1440, CancellationToken cancellationToken = default)
+            => this.GetChartAsync(name, timeZone: null, from, to, width, height, cancellationToken);
+
+        /// <summary>
+        /// Get a PNG chart of the count value over time, with times in <paramref name="timeZone"/> (an IANA or Windows zone id; null for UTC), optionally filtered by date range.
+        /// Returns null if there are no events.
+        /// </summary>
+        public async Task<byte[]> GetChartAsync(string name, string timeZone, DateTimeOffset? from = null, DateTimeOffset? to = null, int width = 2560, int height = 1440, CancellationToken cancellationToken = default)
         {
             List<string> queryParams = new();
             if (from.HasValue)
@@ -153,6 +160,10 @@ namespace TcpWtf.NumberSequence.Client
             if (height != 1440)
             {
                 queryParams.Add($"height={height}");
+            }
+            if (!string.IsNullOrWhiteSpace(timeZone))
+            {
+                queryParams.Add($"timeZone={Uri.EscapeDataString(timeZone)}");
             }
             string queryString = queryParams.Count > 0 ? "?" + string.Join("&", queryParams) : string.Empty;
 

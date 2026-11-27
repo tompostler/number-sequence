@@ -8,6 +8,12 @@
   <script>
     var theme = localStorage.getItem('ns-theme') || 'auto';
     document.documentElement.setAttribute('data-bs-theme', theme);
+    // Server-drawn charts read the zone from this cookie, and setting it here in the head means it is in place before any chart image is requested. See docs/local-times.md.
+    function nsSetTimeZoneCookie(mode) {
+      var zone = mode === 'utc' ? 'UTC' : Intl.DateTimeFormat().resolvedOptions().timeZone;
+      document.cookie = 'ns-tz=' + zone + '; path=/; max-age=31536000; SameSite=Lax';
+    }
+    nsSetTimeZoneCookie(localStorage.getItem('ns-time') === 'utc' ? 'utc' : 'local');
   </script>
   <link href="~/lib/bootstrap/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
   <style>
@@ -172,6 +178,10 @@
         el.addEventListener('click', function (e) {
           e.preventDefault();
           applyTimeMode(el.getAttribute('data-time-mode'));
+          nsSetTimeZoneCookie(el.getAttribute('data-time-mode'));
+          document.querySelectorAll('img[data-ns-time-chart]').forEach(function (img) {
+            img.src = img.src.split('?')[0] + '?v=' + Date.now();
+          });
         });
       });
     })();
