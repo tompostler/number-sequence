@@ -33,11 +33,11 @@ else
           <td><a href="/r/@r.Id">@r.Id</a></td>
           <td class="text-truncate" style="max-width:20rem" title="@r.Value">@r.Value</td>
           <td class="text-nowrap text-end">@r.Hits</td>
-          <td class="text-nowrap">@r.CreatedDate.ToString("yyyy-MM-dd")</td>
+          <td class="text-nowrap">@r.CreatedDate.ToDateDisplay()</td>
           <td class="text-nowrap">
             @if (r.Expiration.HasValue)
             {
-              @r.Expiration.Value.ToString("yyyy-MM-dd")
+              @r.Expiration.Value.ToDateDisplay()
               if (expired)
               {
                 <span class="badge bg-danger ms-1">Expired</span>

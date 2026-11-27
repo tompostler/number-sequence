@@ -26,7 +26,7 @@
         <dd class="col-sm-9">@Model.Account.Roles</dd>
       }
       <dt class="col-sm-3">Created</dt>
-      <dd class="col-sm-9">@Model.Account.CreatedDate.ToString("yyyy-MM-dd")</dd>
+      <dd class="col-sm-9">@Model.Account.CreatedDate.ToDateDisplay()</dd>
     </dl>
   </div>
 </div>
@@ -58,9 +58,9 @@ else
         var expiringSoon = !expired && token.ExpirationDate <= DateTimeOffset.UtcNow.AddDays(7);
         <tr>
           <td>@token.Name</td>
-          <td class="text-nowrap">@token.CreatedDate.ToString("yyyy-MM-dd")</td>
+          <td class="text-nowrap">@token.CreatedDate.ToDateDisplay()</td>
           <td class="text-nowrap">
-            @token.ExpirationDate.ToString("yyyy-MM-dd")
+            @token.ExpirationDate.ToDateDisplay()
             @if (expired)
             {
               <span class="badge bg-danger ms-1">Expired</span>

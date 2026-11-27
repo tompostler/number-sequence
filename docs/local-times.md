@@ -54,4 +54,4 @@ It changes the published contract's property types, so it waits for a major vers
 
 Replace `.ToString("yyyy-MM-dd HH:mm")` on a `DateTimeOffset` with `.ToTimeDisplay()`, and put `@DateTimeOffsetExtensions.TimeZoneLabel` where the header said "UTC", as in `Date (@DateTimeOffsetExtensions.TimeZoneLabel)`.
 Use `.ToDateDisplay()` instead where the column only has room for `yyyy-MM-dd`.
-Pages converted so far: counts, ledger, pdf status, library scan sessions and admin accounts.
+Every page that shows a `DateTimeOffset` is converted, so a hand-formatted one in a page is a missed conversion rather than an exception.
