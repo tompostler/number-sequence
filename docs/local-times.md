@@ -7,14 +7,20 @@ A chart the server draws can't be rewritten that way, so it gets the zone from a
 ## Flow
 
 `DateTimeOffsetExtensions.ToTimeDisplay` renders `<time datetime="…Z" data-ns-time>2026-11-27 14:05</time>`, with no zone name.
-`DateTimeOffsetExtensions.TimeZoneLabel` renders `<span data-ns-time-zone>UTC</span>`, which goes in the column header, or after the time where there is no header.
+`DateTimeOffsetExtensions.TimeZoneLabel` renders `<span data-ns-time-zone>UTC</span>`, which goes in the column header or the definition list's `<dt>`, and after the time only where there is neither (the invoice's PDF badge).
 A script at the bottom of `_Layout.cshtml` rewrites every `time[data-ns-time]` into local time with the UTC time as a hover title, and every `data-ns-time-zone` into the local zone's name.
 The "Times" switch in the account menu picks Local or UTC and is kept in `localStorage` as `ns-time`, the same way the theme is kept as `ns-theme`.
 Local is the default, and without script the page still reads correctly in UTC.
 
 The zone name was first appended to every time, which widened columns that had never carried a zone, so it lives in the header instead.
+A definition list's `<dt>` counts as a header, as in "Created (CT)".
 The label is the generic name (`CT`, from `timeZoneName: 'shortGeneric'`) rather than `CST` or `CDT`, so one header is right for every row even when a count's history spans a daylight saving change.
 Each time is still converted with its own date's offset.
+
+`ToDateDisplay` is the same element with `data-ns-date`, for lists that show a timestamp as a day (the ledger's Created and Modified columns).
+Converting it still matters, because a UTC date is a day ahead for every row recorded in a US evening.
+It takes no zone label, because the reader of a day rarely cares which zone it's in, and the full UTC time is in its hover title in both modes.
+`DateOnly` values (due, paid and payment dates, statement periods) are calendar dates with no zone, so they stay on `ToString`.
 
 ## Limits
 
@@ -42,4 +48,5 @@ It would need the image's url built after load, so the chart would start loading
 ## Converting a page
 
 Replace `.ToString("yyyy-MM-dd HH:mm")` on a `DateTimeOffset` with `.ToTimeDisplay()`, and put `@DateTimeOffsetExtensions.TimeZoneLabel` where the header said "UTC", as in `Date (@DateTimeOffsetExtensions.TimeZoneLabel)`.
-Pages converted so far: counts index and detail.
+Use `.ToDateDisplay()` instead where the column only has room for `yyyy-MM-dd`.
+Pages converted so far: counts and ledger.

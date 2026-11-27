@@ -27,10 +27,10 @@
       </dd>
       <dt class="text-muted small">Contact</dt>
       <dd>@Model.Business.Contact</dd>
-      <dt class="text-muted small">Created</dt>
-      <dd class="mb-0">@Model.Business.CreatedDate.ToString("yyyy-MM-dd HH:mm") UTC</dd>
-      <dt class="text-muted small">Modified</dt>
-      <dd class="mb-0">@Model.Business.ModifiedDate.ToString("yyyy-MM-dd HH:mm") UTC</dd>
+      <dt class="text-muted small">Created (@DateTimeOffsetExtensions.TimeZoneLabel)</dt>
+      <dd class="mb-0">@Model.Business.CreatedDate.ToTimeDisplay()</dd>
+      <dt class="text-muted small">Modified (@DateTimeOffsetExtensions.TimeZoneLabel)</dt>
+      <dd class="mb-0">@Model.Business.ModifiedDate.ToTimeDisplay()</dd>
     </dl>
   </div>
   <div class="col-auto">

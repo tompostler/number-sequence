@@ -61,7 +61,7 @@
         }
         @if (Model.Invoice.ProcessedAt.HasValue)
         {
-          <span class="badge bg-secondary ms-1">PDF @Model.Invoice.ProcessedAt.Value.ToString("yyyy-MM-dd HH:mm")</span>
+          <span class="badge bg-secondary ms-1">PDF @Model.Invoice.ProcessedAt.Value.ToTimeDisplay() @DateTimeOffsetExtensions.TimeZoneLabel</span>
         }
         @if (Model.Invoice.ReprocessRegularly)
         {
@@ -69,9 +69,9 @@
         }
       </dd>
       <dt class="text-muted small">Created</dt>
-      <dd>@Model.Invoice.CreatedDate.ToString("yyyy-MM-dd")</dd>
+      <dd>@Model.Invoice.CreatedDate.ToDateDisplay()</dd>
       <dt class="text-muted small">Modified</dt>
-      <dd>@Model.Invoice.ModifiedDate.ToString("yyyy-MM-dd")</dd>
+      <dd>@Model.Invoice.ModifiedDate.ToDateDisplay()</dd>
     </dl>
   </div>
 </div>
@@ -94,8 +94,8 @@
         }
         <th class="text-nowrap text-end">Price</th>
         <th class="text-nowrap text-end">Total</th>
-        <th class="text-nowrap">Created (UTC)</th>
-        <th class="text-nowrap">Modified (UTC)</th>
+        <th class="text-nowrap">Created (@DateTimeOffsetExtensions.TimeZoneLabel)</th>
+        <th class="text-nowrap">Modified (@DateTimeOffsetExtensions.TimeZoneLabel)</th>
         <th></th>
       </tr>
     </thead>
@@ -117,8 +117,8 @@
           }
           <td class="text-nowrap text-end">@line.Price.ToCurrencyDisplay()</td>
           <td class="text-nowrap text-end">@line.Total.ToCurrencyDisplay()</td>
-          <td class="text-nowrap text-end">@line.CreatedDate.ToString("yyyy-MM-dd HH:mm")</td>
-          <td class="text-nowrap text-end">@line.ModifiedDate.ToString("yyyy-MM-dd HH:mm")</td>
+          <td class="text-nowrap text-end">@line.CreatedDate.ToTimeDisplay()</td>
+          <td class="text-nowrap text-end">@line.ModifiedDate.ToTimeDisplay()</td>
           <td class="text-nowrap">
             <a href="/ui/ledger/invoices/@Model.Invoice.Id/lines/@line.Id/edit"
                class="btn btn-sm btn-outline-secondary">Edit</a>

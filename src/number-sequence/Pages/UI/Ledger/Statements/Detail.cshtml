@@ -36,14 +36,14 @@
       <dd class="col-sm-8">@Model.Statement.TotalPaid.ToCurrencyDisplay()</dd>
       <dt class="col-sm-4">Balance</dt>
       <dd class="col-sm-8"><strong>@Model.Statement.Balance.ToCurrencyDisplay()</strong></dd>
-      <dt class="col-sm-4">Created</dt>
-      <dd class="col-sm-8">@Model.Statement.CreatedDate.ToString("yyyy-MM-dd HH:mm")</dd>
-      <dt class="col-sm-4">Modified</dt>
-      <dd class="col-sm-8">@Model.Statement.ModifiedDate.ToString("yyyy-MM-dd HH:mm")</dd>
+      <dt class="col-sm-4">Created (@DateTimeOffsetExtensions.TimeZoneLabel)</dt>
+      <dd class="col-sm-8">@Model.Statement.CreatedDate.ToTimeDisplay()</dd>
+      <dt class="col-sm-4">Modified (@DateTimeOffsetExtensions.TimeZoneLabel)</dt>
+      <dd class="col-sm-8">@Model.Statement.ModifiedDate.ToTimeDisplay()</dd>
       @if (Model.Statement.ProcessedAt.HasValue)
       {
-        <dt class="col-sm-4">Processed</dt>
-        <dd class="col-sm-8">@Model.Statement.ProcessedAt.Value.ToString("yyyy-MM-dd HH:mm")</dd>
+        <dt class="col-sm-4">Processed (@DateTimeOffsetExtensions.TimeZoneLabel)</dt>
+        <dd class="col-sm-8">@Model.Statement.ProcessedAt.Value.ToTimeDisplay()</dd>
       }
     </dl>
   </div>

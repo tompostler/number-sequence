@@ -33,8 +33,8 @@ else
           <td><a href="/ui/ledger/customers/@c.Id">@c.Id</a></td>
           <td>@c.Name</td>
           <td>@c.Contact</td>
-          <td class="text-nowrap">@c.CreatedDate.ToString("yyyy-MM-dd")</td>
-          <td class="text-nowrap">@c.ModifiedDate.ToString("yyyy-MM-dd")</td>
+          <td class="text-nowrap">@c.CreatedDate.ToDateDisplay()</td>
+          <td class="text-nowrap">@c.ModifiedDate.ToDateDisplay()</td>
         </tr>
       }
     </tbody>

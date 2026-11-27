@@ -46,8 +46,8 @@ else
           <td class="text-nowrap text-end">@inv.Total.ToCurrencyDisplay()</td>
           <td class="text-nowrap text-end">@inv.TotalPaid.ToCurrencyDisplay()</td>
           <td class="text-nowrap text-end">@inv.Balance.ToCurrencyDisplay()</td>
-          <td class="text-nowrap">@inv.CreatedDate.ToString("yyyy-MM-dd")</td>
-          <td class="text-nowrap">@inv.ModifiedDate.ToString("yyyy-MM-dd")</td>
+          <td class="text-nowrap">@inv.CreatedDate.ToDateDisplay()</td>
+          <td class="text-nowrap">@inv.ModifiedDate.ToDateDisplay()</td>
           <td class="text-nowrap">
             @if (inv.PaidDate.HasValue)
             {

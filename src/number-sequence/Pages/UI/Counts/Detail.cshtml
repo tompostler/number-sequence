@@ -51,10 +51,10 @@
 <div class="row g-3 mb-4">
   <div class="col-auto">
     <dl class="mb-0">
-      <dt class="text-muted small">Created</dt>
-      <dd>@Model.Count.CreatedDate.ToTimeDisplay() @DateTimeOffsetExtensions.TimeZoneLabel</dd>
-      <dt class="text-muted small">Modified</dt>
-      <dd class="mb-0">@Model.Count.ModifiedDate.ToTimeDisplay() @DateTimeOffsetExtensions.TimeZoneLabel</dd>
+      <dt class="text-muted small">Created (@DateTimeOffsetExtensions.TimeZoneLabel)</dt>
+      <dd>@Model.Count.CreatedDate.ToTimeDisplay()</dd>
+      <dt class="text-muted small">Modified (@DateTimeOffsetExtensions.TimeZoneLabel)</dt>
+      <dd class="mb-0">@Model.Count.ModifiedDate.ToTimeDisplay()</dd>
     </dl>
   </div>
   <div class="col-auto">

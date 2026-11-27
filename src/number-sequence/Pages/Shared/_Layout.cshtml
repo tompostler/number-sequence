@@ -162,8 +162,10 @@
         localStorage.setItem('ns-time', mode);
         document.querySelectorAll('time[data-ns-time]').forEach(function (el) {
           var d = new Date(el.getAttribute('datetime'));
-          el.textContent = format(d, mode === 'utc');
-          el.title = mode === 'utc' ? '' : format(d, true) + ' UTC';
+          var dateOnly = el.hasAttribute('data-ns-date');
+          var text = format(d, mode === 'utc');
+          el.textContent = dateOnly ? text.slice(0, 10) : text;
+          el.title = mode === 'utc' && !dateOnly ? '' : format(d, true) + ' UTC';
         });
         var zoneName = mode === 'utc' ? 'UTC' : localZoneName();
         document.querySelectorAll('[data-ns-time-zone]').forEach(function (el) {

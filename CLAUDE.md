@@ -188,9 +188,9 @@ Constraints that will break things if forgotten:
 Full design notes: [`docs/local-times.md`](docs/local-times.md).
 Constraint that will break things if forgotten:
 
-- **Render a `DateTimeOffset` in a page through `ToTimeDisplay`, not `ToString`.**
+- **Render a `DateTimeOffset` in a page through `ToTimeDisplay` or `ToDateDisplay`, not `ToString`.**
   The layout's script rewrites only the `<time data-ns-time>` elements it emits, so a time formatted by hand stays in UTC beside local ones with nothing to tell them apart.
-  The times carry no zone name, so their header (or the text right after them) needs `TimeZoneLabel`, or a local time reads as unlabeled.
+  The times carry no zone name, so their column header or `<dt>` (or the text right after them, where there is neither) needs `TimeZoneLabel`, or a local time reads as unlabeled.
 
 ## Days since
 

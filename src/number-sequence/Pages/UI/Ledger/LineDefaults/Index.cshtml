@@ -37,8 +37,8 @@ else
           <td>@d.Quantity</td>
           <td>@d.Unit</td>
           <td>@d.Price.ToCurrencyDisplay()</td>
-          <td class="text-nowrap">@d.CreatedDate.ToString("yyyy-MM-dd")</td>
-          <td class="text-nowrap">@d.ModifiedDate.ToString("yyyy-MM-dd")</td>
+          <td class="text-nowrap">@d.CreatedDate.ToDateDisplay()</td>
+          <td class="text-nowrap">@d.ModifiedDate.ToDateDisplay()</td>
         </tr>
       }
     </tbody>

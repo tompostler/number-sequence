@@ -35,8 +35,8 @@ else
           <td>@b.Name</td>
           <td>@b.PayableName</td>
           <td>@b.Contact</td>
-          <td class="text-nowrap">@b.CreatedDate.ToString("yyyy-MM-dd")</td>
-          <td class="text-nowrap">@b.ModifiedDate.ToString("yyyy-MM-dd")</td>
+          <td class="text-nowrap">@b.CreatedDate.ToDateDisplay()</td>
+          <td class="text-nowrap">@b.ModifiedDate.ToDateDisplay()</td>
         </tr>
       }
     </tbody>

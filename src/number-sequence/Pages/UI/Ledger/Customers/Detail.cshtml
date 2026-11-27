@@ -18,8 +18,8 @@
   </dd>
   <dt class="text-muted small">Contact</dt>
   <dd>@Model.Customer.Contact</dd>
-  <dt class="text-muted small">Created</dt>
-  <dd>@Model.Customer.CreatedDate.ToString("yyyy-MM-dd HH:mm") UTC</dd>
-  <dt class="text-muted small">Modified</dt>
-  <dd>@Model.Customer.ModifiedDate.ToString("yyyy-MM-dd HH:mm") UTC</dd>
+  <dt class="text-muted small">Created (@DateTimeOffsetExtensions.TimeZoneLabel)</dt>
+  <dd>@Model.Customer.CreatedDate.ToTimeDisplay()</dd>
+  <dt class="text-muted small">Modified (@DateTimeOffsetExtensions.TimeZoneLabel)</dt>
+  <dd>@Model.Customer.ModifiedDate.ToTimeDisplay()</dd>
 </dl>
