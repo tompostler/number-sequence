@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using number_sequence.DataAccess;
 using number_sequence.Filters;
+using number_sequence.Utilities;
 using TcpWtf.NumberSequence.Contracts;
 using Unlimitedinf.Utilities.Extensions;
 
@@ -217,8 +218,7 @@ namespace number_sequence.Controllers
         public async Task<IActionResult> GetChartAsync(string name, [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to, [FromQuery] int width = 2560, [FromQuery] int height = 1440, [FromQuery] string timeZone = null, CancellationToken cancellationToken = default)
         {
             // A zone rather than a fixed offset, because a count's history can span a daylight saving change.
-            TimeZoneInfo zone = TimeZoneInfo.Utc;
-            if (!string.IsNullOrWhiteSpace(timeZone) && !TimeZoneInfo.TryFindSystemTimeZoneById(timeZone, out zone))
+            if (!TimeZones.TryResolve(timeZone, out TimeZoneInfo zone))
             {
                 return this.BadRequest($"Time zone [{timeZone}] is not recognized.");
             }
@@ -271,10 +271,8 @@ namespace number_sequence.Controllers
             plot.Axes.SetLimitsY(0, plot.Axes.GetLimits().Top);
 
             plot.Title($"Count: {name}");
-            // The offset rather than the zone's name: .NET has no abbreviation, and a full name such as "Central Standard Time" more than doubles the label.
             DateTimeOffset generated = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, zone);
-            string offset = $"UTC{(generated.Offset < TimeSpan.Zero ? "-" : "+")}{generated.Offset:hh\\:mm}";
-            _ = plot.Add.Annotation($"Generated {generated:yyyy-MM-dd HH:mm:ss} {offset}", ScottPlot.Alignment.UpperLeft);
+            _ = plot.Add.Annotation($"Generated {generated:yyyy-MM-dd HH:mm:ss} {TimeZones.OffsetLabel(generated)}", ScottPlot.Alignment.UpperLeft);
 
             byte[] bytes = plot.GetImage(width, height).GetImageBytes();
             return this.File(bytes, "image/png");
