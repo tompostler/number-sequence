@@ -693,6 +693,7 @@ The request carries only the choices (`LibraryScanApply`: moves, returns, missin
 **Loans.** The plan had a "mark loaned" choice for a copy that wasn't on the shelf.
 It was dropped: lending needs a borrower and a date, which belong on the item page, not in a list of checkboxes.
 The reverse case is offered instead: a copy on loan that turns up on the shelf has "mark it returned" ticked by default, since it's evidently back.
+It is returned on the caller's today (`LibraryScanApply.ReturnedDate`), or its loan date if that's later.
 A copy on loan that isn't scanned isn't expected on the shelf, so it can't be marked missing.
 
 **Adding new codes.** `NotInLibrary` entries become `Added` (a resolution the plan didn't have) once a copy exists for them, so applying doesn't also verify a copy whose `Acquired` event already says where it is.

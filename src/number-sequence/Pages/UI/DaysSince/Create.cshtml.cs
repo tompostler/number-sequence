@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using number_sequence.Filters;
+using number_sequence.Utilities;
 using TcpWtf.NumberSequence.Client;
 
 namespace number_sequence.Pages.UI.DaysSince
@@ -28,7 +29,7 @@ namespace number_sequence.Pages.UI.DaysSince
 
         public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
         {
-            // LastOccurrence is server-set and not in the form; remove from validation to avoid
+            // LastOccurrence is not in the form; remove from validation to avoid
             // the DateOnlyWithinTenYears custom validation failing on the default value.
             _ = this.ModelState.Remove($"{nameof(this.DaysSince)}.{nameof(this.DaysSince.LastOccurrence)}");
 
@@ -39,6 +40,8 @@ namespace number_sequence.Pages.UI.DaysSince
 
             try
             {
+                // The viewer's today, so a days since created on an evening doesn't start at tomorrow's UTC day and count -1.
+                this.DaysSince.LastOccurrence = TimeZones.Today(this.Request);
                 this.DaysSince = await this.nsClient.DaysSince.CreateAsync(this.DaysSince, cancellationToken);
             }
             catch (NsTcpWtfClientException ex)

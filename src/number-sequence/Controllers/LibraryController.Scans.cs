@@ -288,6 +288,7 @@ namespace number_sequence.Controllers
 
             DateTimeOffset now = DateTimeOffset.UtcNow;
             int verified = 0, moved = 0, restored = 0, returned = 0;
+            DateOnly returnedDate = apply.ReturnedDate ?? TodayUtc;
             foreach (LibraryCopy copy in matchedCopies)
             {
                 if (copy.Status == LibraryCopyStatus.Disposed)
@@ -303,7 +304,7 @@ namespace number_sequence.Controllers
                 }
                 if (copy.Loans.SingleOrDefault() is LibraryLoan openLoan && apply.ReturnCopyIds.Contains(copy.Id))
                 {
-                    openLoan.ReturnedDate = TodayUtc < openLoan.LoanedDate ? openLoan.LoanedDate : TodayUtc;
+                    openLoan.ReturnedDate = returnedDate < openLoan.LoanedDate ? openLoan.LoanedDate : returnedDate;
                     openLoan.ModifiedDate = now;
                     LibraryCopyEvent returnedEvent = this.NewScanEvent(LibraryCopyEventType.Returned, copy.Id);
                     returnedEvent.LoanId = openLoan.Id;

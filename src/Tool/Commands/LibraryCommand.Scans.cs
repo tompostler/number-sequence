@@ -192,6 +192,7 @@ namespace TcpWtf.NumberSequence.Tool.Commands
             {
                 MoveCopyIds = elsewhere.Count > 0 && Input.GetBool($"Move the {elsewhere.Count} copies recorded somewhere else here?", defaultVal: true) ? elsewhere : [],
                 ReturnCopyIds = onLoan.Count > 0 && Input.GetBool($"Mark the {onLoan.Count} scanned copies on loan as returned?", defaultVal: true) ? onLoan : [],
+                ReturnedDate = DateOnly.FromDateTime(DateTime.Now),
                 MissingCopyIds = missable.Count > 0 && Input.GetBool($"Mark the {missable.Count} copies recorded here but not scanned as missing?", defaultVal: false) ? missable : [],
             };
             if (!Input.GetBool($"Apply scan [{sessionId}]?", defaultVal: true))

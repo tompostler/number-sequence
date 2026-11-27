@@ -94,12 +94,20 @@ namespace number_sequence.Controllers
                 return this.Conflict($"Too many days since already created for account with name [{account.Name}].");
             }
 
+            // The caller's today when it sends one, because the server's UTC day is already tomorrow on a US evening, and the ui counts from the viewer's day.
+            // No zone is more than a day from UTC, so anything further off is a mistake rather than a zone.
+            DateOnly utcToday = DateOnly.FromDateTime(DateTime.UtcNow);
+            if (daysSince.LastOccurrence != default && Math.Abs(daysSince.LastOccurrence.DayNumber - utcToday.DayNumber) > 1)
+            {
+                return this.BadRequest($"LastOccurrence [{daysSince.LastOccurrence:yyyy-MM-dd}] must be the caller's today, within a day of [{utcToday:yyyy-MM-dd}] UTC.");
+            }
+
             DaysSince toInsert = new()
             {
                 AccountName = account.Name,
                 Id = daysSince.Id.ToLowerInvariant(),
                 FriendlyName = daysSince.FriendlyName,
-                LastOccurrence = DateOnly.FromDateTime(DateTime.UtcNow),
+                LastOccurrence = daysSince.LastOccurrence == default ? utcToday : daysSince.LastOccurrence,
             };
 
             // Validate that either the Value is defined, or the ValueLines are defined, but not both.

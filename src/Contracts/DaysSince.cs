@@ -33,7 +33,8 @@ namespace TcpWtf.NumberSequence.Contracts
 
         /// <summary>
         /// Will be overridden by the addition of individual events.
-        /// If no events, will default to the creation date.
+        /// On create, the caller's today (within a day of the server's UTC day), or the server's UTC day when left default.
+        /// If every event is deleted, it falls back to the UTC day of the creation date.
         /// </summary>
         [CustomValidation(typeof(MiscValidation), nameof(MiscValidation.DateOnlyWithinTenYears))]
         public DateOnly LastOccurrence { get; set; }

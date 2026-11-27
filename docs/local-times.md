@@ -32,6 +32,12 @@ Before that, a loan showed as overdue from about 6pm Central on its due date, an
 It follows the menu, so in UTC mode the default is the UTC day.
 The chiro date-of-service validator still uses the server's day, because it already allows a day ahead and only rejects dates far outside the visit.
 
+The api has no cookie, so where it fills in today itself, the caller sends its own day instead.
+Creating a days since takes `LastOccurrence` from the caller, within a day of the server's UTC day, and applying a library scan takes `LibraryScanApply.ReturnedDate`.
+Without them, a days since created on an evening started at tomorrow's UTC day, which the page, counting from the viewer's day, showed as -1, and a scan's returns were recorded a day late.
+The UI sends `TimeZones.Today`; the Tool runs on the user's machine, so it sends `DateTime.Now`'s day and counts "days ago" from it.
+Both fall back to the UTC day when the field is left out, so an old client behaves as before.
+
 A first version fixed the inputs in the browser instead, with an attribute that told the layout's script which UTC day each default came from so it could move the value.
 It needed a property on every page model, an attribute on every input, and a rule to leave it off a form shown again after a failed post, all to correct a value the server could have computed right from the cookie.
 

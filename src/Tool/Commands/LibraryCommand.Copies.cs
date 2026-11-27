@@ -88,7 +88,7 @@ namespace TcpWtf.NumberSequence.Tool.Commands
             NsTcpWtfClient client = new(new Logger<NsTcpWtfClient>(verbosity), TokenProvider.GetAsync, stamp);
             long id = await ResolveLibraryIdAsync(client, libraryId);
 
-            DateOnly today = DateOnly.FromDateTime(DateTime.UtcNow);
+            DateOnly today = DateOnly.FromDateTime(DateTime.Now);
             LibraryLoan loan = new()
             {
                 BorrowerName = PromptRequiredString(nameof(LibraryLoan.BorrowerName)),
@@ -109,7 +109,7 @@ namespace TcpWtf.NumberSequence.Tool.Commands
 
             LibraryLoanReturn loanReturn = new()
             {
-                ReturnedDate = PromptValue(nameof(LibraryLoanReturn.ReturnedDate), (DateOnly?)DateOnly.FromDateTime(DateTime.UtcNow)),
+                ReturnedDate = PromptValue(nameof(LibraryLoanReturn.ReturnedDate), (DateOnly?)DateOnly.FromDateTime(DateTime.Now)),
                 Notes = PromptString(nameof(LibraryLoanReturn.Notes)),
             };
 

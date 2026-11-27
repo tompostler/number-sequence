@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using number_sequence.Filters;
+using number_sequence.Utilities;
 using TcpWtf.NumberSequence.Client;
 using TcpWtf.NumberSequence.Contracts;
 using TcpWtf.NumberSequence.Contracts.Libraries;
@@ -83,7 +84,7 @@ namespace number_sequence.Pages.UI.Libraries.Scans
                 _ = await this.NsClient.Library.ApplyScanSessionAsync(
                     libraryId,
                     sessionId,
-                    new LibraryScanApply { MoveCopyIds = move ?? [], ReturnCopyIds = returned ?? [], MissingCopyIds = missing ?? [] },
+                    new LibraryScanApply { MoveCopyIds = move ?? [], ReturnCopyIds = returned ?? [], ReturnedDate = TimeZones.Today(this.Request), MissingCopyIds = missing ?? [] },
                     cancellationToken);
                 List<string> done = [];
                 if (move?.Count > 0)

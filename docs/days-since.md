@@ -7,6 +7,7 @@ It is exposed in the api (`/dayssinces`, also routed as `/days-since`), the Clie
 
 `LastOccurrence` is stored, not derived at read time, and the counter on the sign runs from it.
 Every change to the events recomputes it: the latest remaining `EventDate`, or the creation date once there are no events.
+On create it is the caller's today, as described in [`local-times.md`](local-times.md); the no-events fallback is the creation date's UTC day, so it can land a day ahead for one created on a US evening.
 So deleting the latest event moves the counter back to the event before it, which is what correcting a mistaken entry should do.
 
 ## Deleting

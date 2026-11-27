@@ -19,7 +19,7 @@ namespace TcpWtf.NumberSequence.Tool.Commands
                 return;
             }
 
-            DateOnly today = DateOnly.FromDateTime(DateTime.UtcNow);
+            DateOnly today = DateOnly.FromDateTime(DateTime.Now);
             Output.WriteTable(
                 loans.Select(x => new
                 {

@@ -17,6 +17,12 @@ namespace TcpWtf.NumberSequence.Contracts.Libraries
         public List<long> ReturnCopyIds { get; set; } = [];
 
         /// <summary>
+        /// The day <see cref="ReturnCopyIds"/> came back: the caller's today, since the server's UTC day is already tomorrow on a US evening.
+        /// Null means the server's UTC day. A loan lent later than this is returned on its loan date instead.
+        /// </summary>
+        public DateOnly? ReturnedDate { get; set; }
+
+        /// <summary>
         /// Copies from <see cref="LibraryScanReconcile.NotScanned"/>, to mark missing.
         /// </summary>
         public List<long> MissingCopyIds { get; set; } = [];

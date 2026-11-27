@@ -179,6 +179,7 @@ namespace TcpWtf.NumberSequence.Tool.Commands
                 AccountName = TokenProvider.GetAccount(),
                 Id = Input.GetString(nameof(daysSince.Id), Guid.NewGuid().ToString().Split('-').Last()),
                 FriendlyName = Input.GetString(nameof(daysSince.FriendlyName)),
+                LastOccurrence = DateOnly.FromDateTime(DateTime.Now),
             };
 
             string answer = Input.GetString("Do you want to set Value, or the ValueLines? Default is Value, or enter any text to do ValueLines");
@@ -266,7 +267,7 @@ namespace TcpWtf.NumberSequence.Tool.Commands
 
             Contracts.DaysSinceEvent daysSinceEvent = new()
             {
-                EventDate = Input.GetDateOnly(nameof(daysSinceEvent.EventDate), DateOnly.FromDateTime(DateTime.UtcNow)),
+                EventDate = Input.GetDateOnly(nameof(daysSinceEvent.EventDate), DateOnly.FromDateTime(DateTime.Now)),
                 Description = Input.GetString(nameof(daysSinceEvent.Description)),
             };
             daysSince.Events.Add(daysSinceEvent);
@@ -282,7 +283,7 @@ namespace TcpWtf.NumberSequence.Tool.Commands
             Contracts.DaysSince daysSince = await client.DaysSince.GetAsync(id);
             Contracts.DaysSinceEvent daysSinceEvent = daysSince.Events.Single(x => x.Id == eventId);
 
-            daysSinceEvent.EventDate = Input.GetDateOnly(nameof(daysSinceEvent.EventDate), DateOnly.FromDateTime(DateTime.UtcNow));
+            daysSinceEvent.EventDate = Input.GetDateOnly(nameof(daysSinceEvent.EventDate), DateOnly.FromDateTime(DateTime.Now));
             daysSinceEvent.Description = Input.GetString(nameof(daysSinceEvent.Description));
 
             daysSince = await client.DaysSince.UpdateAsync(daysSince);
@@ -335,7 +336,7 @@ namespace TcpWtf.NumberSequence.Tool.Commands
                         {
                             x.Id,
                             x.EventDate,
-                            AgoDays = (int)DateTime.UtcNow.Subtract(x.EventDate.ToDateTime(new(), DateTimeKind.Utc)).TotalDays,
+                            AgoDays = DateOnly.FromDateTime(DateTime.Now).DayNumber - x.EventDate.DayNumber,
                             x.Description,
                         }),
                     nameof(Contracts.DaysSinceEvent.Id),
@@ -354,7 +355,7 @@ namespace TcpWtf.NumberSequence.Tool.Commands
                     x.FriendlyName,
                     x.Value,
                     x.LastOccurrence,
-                    AgoDays = (int)DateTime.UtcNow.Subtract(x.LastOccurrence.ToDateTime(new(), DateTimeKind.Utc)).TotalDays,
+                    AgoDays = DateOnly.FromDateTime(DateTime.Now).DayNumber - x.LastOccurrence.DayNumber,
                     EventCount = x.Events.Count,
                 }),
                 nameof(Contracts.DaysSince.Id),
