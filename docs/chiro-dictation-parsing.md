@@ -96,7 +96,8 @@ Confirmed with the doctor.
   Deliberately not solved by putting today's date in the prompt — what year it is is the one fact the model cannot know and the server can.
 - **A date the parse missed is caught at submit, not in the parser.**
   A failed or absent date still turns up on the form as `0001-01-01`, and `[Required]` cannot catch that because a `DateOnly` is never null.
-  Rather than chase every way a spoken date can go wrong (or be missing from the dictation entirely), `DateOfService` carries `PlausibleDateOfServiceAttribute`: more than a year old or more than a day ahead is rejected, and the doctor fixes it by hand like any other empty required field.
+  Rather than chase every way a spoken date can go wrong (or be missing from the dictation entirely), `DateOfService` carries `PlausibleDateOfServiceAttribute`: more than two years old or more than a day ahead is rejected, and the doctor fixes it by hand like any other empty required field.
+  Both bounds are measured from `TimeZones.Today(Request)`, because the server's UTC date is already tomorrow on a US evening and would shift the window by a day.
 - **An intended-but-not-performed adjustment is not a finding.**
   Resisted, deferred, or not tolerated goes in the notes and must never tick a box.
 - **A bare "TMJ" names no maneuver.** "TMJ" is the question's own label, not one of its options, so "TMJ right" with no maneuver named defaults to ventral mandible technique 1 right.
