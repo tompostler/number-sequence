@@ -1,10 +1,5 @@
 <Project>
 
-  <PropertyGroup>
-    <!-- Ensures that if this file changes, projects will be rebuilt -->
-    <MSBuildAllProjects>$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
-  </PropertyGroup>
-
   <!-- Shared properties for all projects. -->
   <PropertyGroup>
     <!-- A plural TargetFrameworks, even with one entry, makes 'dotnet watch' prompt for a framework. -->
