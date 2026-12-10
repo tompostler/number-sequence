@@ -25,7 +25,18 @@ Each threshold sits past the point the step's own retries should have handled it
 
 A broken Logic App connection, an expired SharePoint sign-in, or a missing secret all show up as one of these.
 
+## Red and orange
+
+A count alone can't tell a backlog that is draining from one that is stuck, so the color comes from progress.
+A pdf delivered more than an hour after it was created can only have come from redelivery, because the orchestration's own retries finish in about 20 minutes.
+So if any were delivered that way in the last day, undelivered pdfs are draining, and the post is orange, titled "Chiro pipeline is catching up".
+It is red, titled "Chiro pipeline has stuck work", when anything isn't improving on its own: a record without a pdf, a batch row that missed its send, or undelivered pdfs with no redelivery in the last day.
+The worst problem decides the whole post.
+
+The pdf line carries the redelivered count, so each day's post during a backfill shows how far it has come.
+Neither title reads like a failure, because po colors a title containing "failed" or "unsuccessful" red when no color is sent.
+
 ## Pobot
 
-`DataAccess/Pobot` posts `{ Title, Description }` with the `pobot-api-key` secret, the same endpoint and key the pipelines use for deploy and release results.
+`DataAccess/Pobot` posts `{ Title, Description, Color }` with the `pobot-api-key` secret, the same endpoint and key the pipelines use for deploy and release results.
 Local runs prefix the title with `[LOCALDEV]`, keyed off `LocalDevToOverride` like the email and SharePoint paths, because `nslocal` is a copy of prod and its stuck work is prod's.

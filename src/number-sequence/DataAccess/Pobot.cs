@@ -12,6 +12,12 @@ namespace number_sequence.DataAccess
     {
         private const string MessageUri = "https://po.tcp.wtf/randommessage";
 
+        /// <summary>The same soft red po gives a title that reads like a failure.</summary>
+        public const string Red = "#E74C3C";
+
+        /// <summary>For something that needs watching but is getting better on its own.</summary>
+        public const string Orange = "#E67E22";
+
         private readonly IHttpClientFactory httpClientFactory;
         private readonly Options.Pobot pobotOptions;
         private readonly Options.Email emailOptions;
@@ -29,18 +35,19 @@ namespace number_sequence.DataAccess
             this.logger = logger;
         }
 
-        public async Task PostAsync(string title, string description, CancellationToken cancellationToken)
+        /// <param name="color">A hex color, or null to let po pick one from the title.</param>
+        public async Task PostAsync(string title, string description, string color, CancellationToken cancellationToken)
         {
             if (!string.IsNullOrEmpty(this.emailOptions.LocalDevToOverride))
             {
                 title = "[LOCALDEV] " + title;
             }
-            this.logger.LogInformation($"Posting to pobot: {title}\n{description}");
+            this.logger.LogInformation($"Posting to pobot ({color ?? "no color"}): {title}\n{description}");
 
             using HttpRequestMessage request = new(HttpMethod.Post, MessageUri)
             {
                 Content = new StringContent(
-                    JsonSerializer.Serialize(new Message { Title = title, Description = description }, RelaxedJson.Options),
+                    JsonSerializer.Serialize(new Message { Title = title, Description = description, Color = color }, RelaxedJson.Options),
                     Encoding.UTF8,
                     "application/json"),
             };
@@ -56,6 +63,7 @@ namespace number_sequence.DataAccess
         {
             public string Title { get; set; }
             public string Description { get; set; }
+            public string Color { get; set; }
         }
     }
 }
