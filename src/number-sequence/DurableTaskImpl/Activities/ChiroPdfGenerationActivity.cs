@@ -82,9 +82,12 @@ namespace number_sequence.DurableTaskImpl.Activities
             // Add the email request
             string subject = $"[Chiro - {species.DisplayName}] {ownerName} - {chiroInput.PatientName}";
             string attachmentName = ChiroDocumentNaming.AttachmentName(chiroInput);
+            // Set here rather than left to the db default, because the blob path below is keyed by its year and the default would only be set at save, after the upload.
+            DateTimeOffset createdDate = DateTimeOffset.UtcNow;
             EmailDocument emailDocument = new()
             {
                 Id = context.OrchestrationInstance.InstanceId,
+                CreatedDate = createdDate,
                 AccountName = record.AccountName,
                 Kind = EmailDocumentKind.Chiro,
                 To = chiroInput.ToEmail,
@@ -104,6 +107,7 @@ namespace number_sequence.DurableTaskImpl.Activities
                     ClinicAbbreviation = chiroInput.ClinicAbbreviation,
                     AttachmentName = attachmentName,
                     FileLength = ms.Length,
+                    CreatedDate = createdDate,
                 });
             }
 
@@ -116,6 +120,7 @@ namespace number_sequence.DurableTaskImpl.Activities
                     CcEmail = ccEmail,
                     AttachmentName = attachmentName,
                     FileLength = ms.Length,
+                    CreatedDate = createdDate,
                 });
             }
 

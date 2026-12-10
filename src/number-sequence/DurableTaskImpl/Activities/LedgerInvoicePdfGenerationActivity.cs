@@ -97,6 +97,8 @@ namespace number_sequence.DurableTaskImpl.Activities
             EmailDocument emailDocument = new()
             {
                 Id = context.OrchestrationInstance.InstanceId,
+                // Set here rather than left to the db default, because the blob path is keyed by its year and the default would only be set at save, after the upload.
+                CreatedDate = DateTimeOffset.UtcNow,
                 AccountName = invoice.AccountName,
                 Kind = EmailDocumentKind.Ledger,
                 To = invoice.Business.Contact,

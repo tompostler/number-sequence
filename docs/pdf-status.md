@@ -111,6 +111,10 @@ Leave `Id` and `ProcessedAt` out of the insert — `Id` gets its sequence defaul
 **Copying `CreatedDate` is not optional.** `NsStorage.GetBlobClient(ChiroEmailBatch)` builds the blob path as `{CreatedDate.Year}/{AttachmentName}.pdf`.
 `CreatedDate` defaults to `SYSDATETIMEOFFSET()` at insert time, so a backfill done in a different calendar year than the pdf was originally generated in would silently point at the wrong year's folder and fail to download the blob when the batch sender runs.
 
+The same coupling is why the pdf generation activities set `CreatedDate` in code before uploading, rather than leaving it to that default.
+The default is only applied at save, after the upload, so a pdf generated in the last seconds of a UTC year was stored under that year while its rows said the next.
+`NsStorage.GetBlobClient` now throws on an unset `CreatedDate` instead of falling back to now, so a new creation site that forgets fails at once instead of on New Year's Eve.
+
 ## FileLength
 
 `EmailDocument`/`ChiroEmailBatch` rows carry a `FileLength` populated at pdf-generation time from the blob's size (see the `*PdfGenerationActivity` classes).

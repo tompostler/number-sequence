@@ -43,14 +43,23 @@ namespace number_sequence.DataAccess
         public BlobClient GetBlobClient(EmailDocument record)
         {
             BlobContainerClient blobContainerClient = this.blobServiceClient.GetBlobContainerClient(C.CN.Pdf);
-            return blobContainerClient.GetBlobClient($"{(record.CreatedDate == default ? DateTimeOffset.UtcNow : record.CreatedDate).Year}/{EnsureEndsWithPdf(record.AttachmentName ?? record.Id)}");
+            return blobContainerClient.GetBlobClient($"{PdfYear(record.CreatedDate)}/{EnsureEndsWithPdf(record.AttachmentName ?? record.Id)}");
         }
 
         public BlobClient GetBlobClient(ChiroEmailBatch record)
         {
             BlobContainerClient blobContainerClient = this.blobServiceClient.GetBlobContainerClient(C.CN.Pdf);
-            return blobContainerClient.GetBlobClient($"{(record.CreatedDate == default ? DateTimeOffset.UtcNow : record.CreatedDate).Year}/{EnsureEndsWithPdf(record.AttachmentName)}");
+            return blobContainerClient.GetBlobClient($"{PdfYear(record.CreatedDate)}/{EnsureEndsWithPdf(record.AttachmentName)}");
         }
+
+        /// <summary>
+        /// Every later read finds the pdf by the stored <c>CreatedDate</c>'s year, so the upload has to use that same value.
+        /// An unset one used to fall back to now, and the db default set at save could land in the next year, leaving the pdf in a folder nothing looks in.
+        /// </summary>
+        private static int PdfYear(DateTimeOffset createdDate)
+            => createdDate == default
+                ? throw new InvalidOperationException("CreatedDate must be set before the pdf's blob path is built, because the stored value decides the year folder.")
+                : createdDate.Year;
 
         public async Task<BlobClient> GetLibraryCoverBlobClientAsync(long itemId, bool thumbnail, CancellationToken cancellationToken)
         {
