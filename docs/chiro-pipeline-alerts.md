@@ -5,6 +5,8 @@ Once a day at 8 AM Central, `ChiroPipelineHealthBackgroundService` posts to pobo
 ## Why
 
 Every step of the pipeline retries on its own: `ReprocessChiroRegularlyBackgroundService` for pdf generation, `RedeliverChiroRegularlyBackgroundService` for the SharePoint upload, and the next scheduled run for batches.
+A recipient whose batch fails doesn't stop the others in the same run; its rows stay pending until the next scheduled send.
+There is deliberately no sooner retry for batches, because this alert reports a missed send the next morning.
 None of them says when retrying isn't working, and the page that shows it, `/ui/pdf-status`, only helps when someone opens it.
 The emailed pdfs stopped reaching SharePoint for two months before anyone noticed (see [`docs/chiro-pdf-delivery.md`](chiro-pdf-delivery.md)), and an alert is what would have caught that in a day.
 

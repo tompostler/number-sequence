@@ -85,65 +85,77 @@ namespace number_sequence.Services.Background
 
             foreach (KeyValuePair<string, List<ChiroEmailBatch>> batchByEmail in batchesByEmail)
             {
-                this.logger.LogInformation($"Processing {batchByEmail.Key} with {batchByEmail.Value.Count} records.");
-                ChiroBatchUriPayload payload = new()
+                // One recipient failing doesn't stop the rest.
+                // Its rows stay pending for the next scheduled run, and the daily alert reports them until then.
+                try
                 {
-                    To = string.IsNullOrEmpty(this.emailOptions.LocalDevToOverride) ? batchByEmail.Key : this.emailOptions.LocalDevToOverride,
-                    Subject = string.IsNullOrEmpty(this.emailOptions.LocalDevToOverride) ? "Chiro Records" : "[LOCALDEV] Chiro Records",
-                    Body = $"There are {batchByEmail.Value.Count} attached records.\nThis is an automated message. Please let us know if there are any issues.",
-                };
-
-                // If there's less than 7, just throw them on as individual attachements.
-                if (batchByEmail.Value.Count < 7)
-                {
-                    foreach (ChiroEmailBatch record in batchByEmail.Value)
+                    this.logger.LogInformation($"Processing {batchByEmail.Key} with {batchByEmail.Value.Count} records.");
+                    ChiroBatchUriPayload payload = new()
                     {
-                        BlobClient blobClient = this.nsStorage.GetBlobClient(record);
-                        BlobDownloadResult result = await blobClient.DownloadContentAsync(cancellationToken);
-                        payload.Attachments.Add(new()
-                        {
-                            Name = Path.GetFileName(blobClient.Name),
-                            ContentBytes = Convert.ToBase64String(result.Content),
-                        });
+                        To = string.IsNullOrEmpty(this.emailOptions.LocalDevToOverride) ? batchByEmail.Key : this.emailOptions.LocalDevToOverride,
+                        Subject = string.IsNullOrEmpty(this.emailOptions.LocalDevToOverride) ? "Chiro Records" : "[LOCALDEV] Chiro Records",
+                        Body = $"There are {batchByEmail.Value.Count} attached records.\nThis is an automated message. Please let us know if there are any issues.",
+                    };
 
-                        record.ProcessedAt = DateTimeOffset.UtcNow;
-                    }
-                }
-
-                // If there's more than that, zip them together.
-                else
-                {
-                    using MemoryStream ms = new();
-                    using (ZipArchive zip = new(ms, ZipArchiveMode.Create, leaveOpen: true))
+                    // If there's less than 7, just throw them on as individual attachements.
+                    if (batchByEmail.Value.Count < 7)
                     {
                         foreach (ChiroEmailBatch record in batchByEmail.Value)
                         {
                             BlobClient blobClient = this.nsStorage.GetBlobClient(record);
                             BlobDownloadResult result = await blobClient.DownloadContentAsync(cancellationToken);
-                            ZipArchiveEntry entry = zip.CreateEntry(Path.GetFileName(blobClient.Name), CompressionLevel.SmallestSize);
-                            using Stream entryStream = entry.Open();
-                            await result.Content.ToStream().CopyToAsync(entryStream, cancellationToken);
-
-                            record.ProcessedAt = DateTimeOffset.UtcNow;
+                            payload.Attachments.Add(new()
+                            {
+                                Name = Path.GetFileName(blobClient.Name),
+                                ContentBytes = Convert.ToBase64String(result.Content),
+                            });
                         }
                     }
-                    payload.Attachments.Add(new()
+
+                    // If there's more than that, zip them together.
+                    else
                     {
-                        Name = "records-batch.zip",
-                        ContentBytes = Convert.ToBase64String(ms.ToArray()),
-                    });
+                        using MemoryStream ms = new();
+                        using (ZipArchive zip = new(ms, ZipArchiveMode.Create, leaveOpen: true))
+                        {
+                            foreach (ChiroEmailBatch record in batchByEmail.Value)
+                            {
+                                BlobClient blobClient = this.nsStorage.GetBlobClient(record);
+                                BlobDownloadResult result = await blobClient.DownloadContentAsync(cancellationToken);
+                                ZipArchiveEntry entry = zip.CreateEntry(Path.GetFileName(blobClient.Name), CompressionLevel.SmallestSize);
+                                using Stream entryStream = entry.Open();
+                                await result.Content.ToStream().CopyToAsync(entryStream, cancellationToken);
+                            }
+                        }
+                        payload.Attachments.Add(new()
+                        {
+                            Name = "records-batch.zip",
+                            ContentBytes = Convert.ToBase64String(ms.ToArray()),
+                        });
+                    }
+
+                    // Send it off.
+                    using HttpClient httpClient = this.httpClientFactory.CreateClient();
+                    HttpResponseMessage response = await httpClient.PostAsync(
+                        this.emailOptions.ChiroBatchUri,
+                        new StringContent(JsonSerializer.Serialize(payload, RelaxedJson.Options), Encoding.UTF8, "application/json"),
+                        cancellationToken);
+                    this.logger.LogInformation($"Response: {response.StatusCode} {await response.Content.ReadAsStringAsync(cancellationToken)}");
+                    LogicAppResponse.EnsureCompleted(response);
+                }
+                catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+                {
+                    this.logger.LogError(ex, $"Failed to send {batchByEmail.Value.Count} records to {batchByEmail.Key}; they stay pending.");
+                    continue;
                 }
 
-                // Send it off.
-                using HttpClient httpClient = this.httpClientFactory.CreateClient();
-                HttpResponseMessage response = await httpClient.PostAsync(
-                    this.emailOptions.ChiroBatchUri,
-                    new StringContent(JsonSerializer.Serialize(payload, RelaxedJson.Options), Encoding.UTF8, "application/json"),
-                    cancellationToken);
-                this.logger.LogInformation($"Response: {response.StatusCode} {await response.Content.ReadAsStringAsync(cancellationToken)}");
-                LogicAppResponse.EnsureCompleted(response);
-
-                // And save the processing if it sent successfully.
+                // Marked only once its own send succeeded.
+                // The context is shared, so a failed recipient's rows marked any earlier would be saved as sent by the next recipient's SaveChanges.
+                DateTimeOffset processedAt = DateTimeOffset.UtcNow;
+                foreach (ChiroEmailBatch record in batchByEmail.Value)
+                {
+                    record.ProcessedAt = processedAt;
+                }
                 _ = await nsContext.SaveChangesAsync(cancellationToken);
             }
         }
