@@ -67,6 +67,7 @@ $localSettings = [PSCustomObject]@{
     Email               = [PSCustomObject]@{
         ChiroBatchMap      = (Get-Secret 'email-chiro-batch-map').Replace('\"', '"');
         ChiroBatchUri      = (Get-Secret 'email-chiro-batch-uri');
+        ChiroSharePointUri = (Get-Secret 'email-chiro-sharepoint-uri');
         Server             = (Get-Secret 'email-server');
         Port               = (Get-Secret 'email-port');
         Username           = (Get-Secret 'email-username');

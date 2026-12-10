@@ -22,6 +22,7 @@ namespace number_sequence.DurableTaskImpl
                 // Chiro generation, shared by every species
                 .AddSingleton<TaskOrchestration, Orchestrators.ChiroGenerationOrchestrator>()
                 .AddSingleton<TaskActivity, Activities.ChiroPdfGenerationActivity>()
+                .AddSingleton<TaskActivity, Activities.ChiroPdfDeliveryActivity>()
 
                 // Shared activities
                 .AddSingleton<TaskActivity, Activities.EmailPdfActivity>()

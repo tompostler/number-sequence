@@ -27,6 +27,7 @@ namespace number_sequence
             public string ChiroBatchMap { get; set; }
             public Dictionary<string, ChiroClinic> ChiroBatchMapParsed => this.ChiroBatchMap.FromJsonString<Dictionary<string, ChiroClinic>>();
             public string ChiroBatchUri { get; set; }
+            public string ChiroSharePointUri { get; set; }
             public string Server { get; set; }
             public int Port { get; set; }
             public string Username { get; set; }

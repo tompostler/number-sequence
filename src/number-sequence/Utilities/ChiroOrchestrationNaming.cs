@@ -8,5 +8,18 @@ namespace number_sequence.Utilities
     public static class ChiroOrchestrationNaming
     {
         public static string InstanceId(string rowId, string templateId, int processAttempt) => $"{rowId.MakeHumanFriendly()}_{templateId}_{processAttempt:000}";
+
+        /// <summary>
+        /// The reverse of <see cref="InstanceId"/>, for the species.
+        /// A chiro <see cref="Models.EmailDocument"/>'s id is its instance id, and nothing else on that row names the species its pdf is delivered under.
+        /// The id from before <see cref="Models.ChiroRecord.ProcessAttempt"/> lacks the attempt suffix but has the template id in the same place.
+        /// </summary>
+        public static ChiroSpeciesDefinition Species(string instanceId)
+        {
+            string[] parts = instanceId.Split('_');
+            return parts.Length >= 2
+                ? ChiroSpeciesDefinition.GetByTemplateId(parts[1])
+                : throw new ArgumentException($"[{instanceId}] is not a chiro orchestration instance id.", nameof(instanceId));
+        }
     }
 }

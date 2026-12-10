@@ -1,6 +1,6 @@
 # PDF status page
 
-`/ui/pdf-status` (backed by `PdfStatusController`) shows the health of the chiro/pdf background pipeline: chiro records waiting for pdf generation, email documents waiting to send, and chiro batch rows (one row per clinic/CC destination per generated pdf) waiting to be sent out.
+`/ui/pdf-status` (backed by `PdfStatusController`) shows the health of the chiro/pdf background pipeline: chiro records waiting for pdf generation, email documents waiting to send (ledger) or to be delivered to SharePoint (chiro, see [`docs/chiro-pdf-delivery.md`](chiro-pdf-delivery.md)), and chiro batch rows (one row per clinic/CC destination per generated pdf) waiting to be sent out.
 
 ## Chiro record timings
 

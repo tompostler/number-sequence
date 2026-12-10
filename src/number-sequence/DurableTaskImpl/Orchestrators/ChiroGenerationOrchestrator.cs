@@ -15,7 +15,7 @@ namespace number_sequence.DurableTaskImpl.Orchestrators
                 rowId);
 
             _ = await context.ScheduleWithRetry<string>(
-                typeof(Activities.EmailPdfActivity),
+                typeof(Activities.ChiroPdfDeliveryActivity),
                 ServiceProviderOrchestrationExtensions.DefaultExponentialRetryOptions,
                 context.OrchestrationInstance.InstanceId);
 

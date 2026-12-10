@@ -11,6 +11,9 @@
     "emailChiroBatchUri": {
       "type": "securestring"
     },
+    "emailChiroSharePointUri": {
+      "type": "securestring"
+    },
     "emailServer": {
       "type": "securestring"
     },
@@ -64,6 +67,7 @@
         "Claude__ApiKey": "[parameters('claudeApiKey')]",
         "Email__ChiroBatchMap": "[parameters('emailChiroBatchMap')]",
         "Email__ChiroBatchUri": "[parameters('emailChiroBatchUri')]",
+        "Email__ChiroSharePointUri": "[parameters('emailChiroSharePointUri')]",
         "Email__Server": "[parameters('emailServer')]",
         "Email__Port": "[parameters('emailPort')]",
         "Email__Username": "[parameters('emailUsername')]",

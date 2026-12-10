@@ -133,6 +133,16 @@ Constraint that will break things if forgotten:
 - **The orchestration instance id always goes through `ChiroOrchestrationNaming.InstanceId`**, at every creation site (`ChiroController`, `ReprocessChiroRegularlyBackgroundService`).
   It folds in `ChiroRecord.ProcessAttempt` so a retry's id doesn't collide with the failed attempt it's replacing — hand-building the id anywhere brings that collision back.
 
+## Chiro pdf delivery
+
+Full design notes: [`docs/chiro-pdf-delivery.md`](docs/chiro-pdf-delivery.md).
+Constraints that will break things if forgotten:
+
+- **The Logic App that writes to SharePoint lives in the clinic's tenant, not this repo, and its trigger reads the payload's json names** (`folder`, `name`, `contentBytes`).
+  Changing a `JsonPropertyName` on `ChiroSharePoint.Payload` breaks delivery at runtime, not build.
+- **The delivery folder is read back out of the orchestration instance id**, so `ChiroOrchestrationNaming.InstanceId` must keep the template id as its second `_`-separated segment.
+- **Never log `ChiroSharePointUri`.** It carries the Logic App's signature.
+
 ## Web login
 
 Full design notes: [`docs/web-login.md`](docs/web-login.md).

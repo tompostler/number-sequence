@@ -23,6 +23,7 @@ jobs:
         -claudeApiKey "$(claude-api-key)"
         -emailChiroBatchMap "$(email-chiro-batch-map)"
         -emailChiroBatchUri "$(email-chiro-batch-uri)"
+        -emailChiroSharePointUri "$(email-chiro-sharepoint-uri)"
         -emailServer "$(email-server)"
         -emailPort "$(email-port)"
         -emailUsername "$(email-username)"

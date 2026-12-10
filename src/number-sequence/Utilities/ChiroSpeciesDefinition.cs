@@ -69,5 +69,9 @@ namespace number_sequence.Utilities
             => TryGet(species, out ChiroSpeciesDefinition definition)
                 ? definition
                 : throw new ArgumentOutOfRangeException(nameof(species), species, "No chiro species definition is registered.");
+
+        public static ChiroSpeciesDefinition GetByTemplateId(string templateId)
+            => Definitions.Values.SingleOrDefault(x => x.TemplateId == templateId)
+                ?? throw new ArgumentOutOfRangeException(nameof(templateId), templateId, "No chiro species definition has this template id.");
     }
 }
