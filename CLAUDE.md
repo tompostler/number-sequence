@@ -44,6 +44,10 @@ Real compile errors (`CS####`) show up before that copy step regardless of the l
 
 ## Deployment
 
+Every commit to `main` builds, tags and deploys the web app.
+The `Client`, `Contracts` and `Tool` packages only go to NuGet on the twice-daily scheduled run (`build/ci.yml`) or a manual run, which also deploys.
+So a change to the `ns` tool is live on the site well before the tool can be updated, unless a run is queued by hand.
+
 App settings live in [`deployment/templates/AppServiceSettings.json`](deployment/templates/AppServiceSettings.json).
 That resource replaces the **whole** appsettings collection on every deploy, so a setting added in the portal is gone at the next one.
 Add it to the template.

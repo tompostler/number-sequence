@@ -102,7 +102,7 @@ jobs:
       publishLocation: Container
 
 
-- job: TagSourceAndPushNuget
+- job: TagSource
   condition: and(succeeded(), eq(variables['Build.Reason'], 'IndividualCI'))
   dependsOn: DotnetBuild
   pool:
@@ -135,8 +135,20 @@ jobs:
     env:
       # Have to explicitly map through to grant access
       SYSTEM_ACCESSTOKEN: $(System.AccessToken)
-      steps:
-      
+
+
+- job: PushNuget
+  condition: and(succeeded(), eq(variables.isRelease, true))
+  dependsOn: DotnetBuild
+  pool:
+    vmImage: windows-latest
+  variables:
+  - group: tompostler
+
+  steps:
+
+  - checkout: none
+
   - task: DownloadPipelineArtifact@2
     inputs:
       source: current
@@ -151,3 +163,22 @@ jobs:
       packagesToPush: $(Agent.BuildDirectory)\ns-drop\TcpWtf.*.nupkg
       nuGetFeedType: external
       publishFeedCredentials: 6e102607-a20d-4516-b9f5-aec98404ab4c
+
+  - pwsh: |
+      $shortSha = '$(Build.SourceVersion)'.Substring(0, 7);
+      $body = @{
+        Title = "NuGet publish of $(Build.DefinitionName) $(Build.BuildNumber)+$shortSha was successful";
+        Description = "``$(Build.SourceVersionMessage)``";
+      } | ConvertTo-Json -Compress;
+      Invoke-RestMethod -Method Post -Uri https://po.tcp.wtf/randommessage -Headers @{ 'x-api-key' = '$(pobot-api-key)' } -ContentType 'application/json' -Body $body;
+    displayName: Post NuGet publish message (success)
+
+  - pwsh: |
+      $shortSha = '$(Build.SourceVersion)'.Substring(0, 7);
+      $body = @{
+        Title = "NuGet publish of $(Build.DefinitionName) $(Build.BuildNumber)+$shortSha failed";
+        Description = "``$(Build.SourceVersionMessage)``";
+      } | ConvertTo-Json -Compress;
+      Invoke-RestMethod -Method Post -Uri https://po.tcp.wtf/randommessage -Headers @{ 'x-api-key' = '$(pobot-api-key)' } -ContentType 'application/json' -Body $body;
+    condition: failed()
+    displayName: Post NuGet publish message (failure)

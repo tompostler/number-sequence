@@ -1,10 +1,26 @@
+# Every commit to main builds, tests, tags and deploys the web app, so a break shows up on the commit that caused it.
+# The NuGet push only happens twice a day on a schedule, or when queued by hand; a manual run also deploys.
 variables:
   NUGET_PACKAGES: $(Pipeline.Workspace)/.nuget/packages
+  isRelease: $[and(in(variables['Build.Reason'], 'Schedule', 'Manual'), eq(variables['Build.SourceBranch'], 'refs/heads/main'))]
 
 lockBehavior: sequential
 
 trigger:
-- main
+  batch: false
+  branches:
+    include:
+    - main
+
+schedules:
+# UTC, so 6am and 6pm Central in winter and 7am and 7pm in summer.
+- cron: '0 0,12 * * *'
+  displayName: Twice-daily NuGet publish
+  branches:
+    include:
+    - main
+  # Skip the run when main has not changed since the last successful scheduled run.
+  always: false
 
 pool:
   vmImage: windows-2022
@@ -20,6 +36,8 @@ stages:
 
 - stage: Deploy_PreReqs
   dependsOn: []
+  # The commit's own run already deployed it.
+  condition: ne(variables['Build.Reason'], 'Schedule')
   displayName: Deploy PreReqs
   pool:
     vmImage: windows-latest
@@ -30,6 +48,7 @@ stages:
 
 - stage: Deploy_Code
   dependsOn: [ Build, Deploy_PreReqs ]
+  condition: and(succeeded(), ne(variables['Build.Reason'], 'Schedule'))
   displayName: Deploy Code
   pool:
     vmImage: windows-latest
