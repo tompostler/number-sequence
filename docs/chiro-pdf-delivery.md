@@ -33,6 +33,27 @@ The trigger url, with its signature, is the `email-chiro-sharepoint-uri` secret,
 "Create file" is reported to fail with "name already in use" rather than replace an existing file.
 If an upload lands but its response is lost, every retry then fails the same way, so a row stuck pending whose file is already in SharePoint only needs its `ProcessedAt` set by hand.
 
+## Redelivery
+
+The orchestration retries delivery for about 20 minutes (`DefaultExponentialRetryOptions`), and `ReprocessChiroRegularlyBackgroundService` never looks at a record again once its pdf exists.
+So `RedeliverChiroRegularlyBackgroundService` delivers one undelivered chiro document per hour, among those more than an hour old so the orchestration's own retries have finished.
+
+**One per hour is on purpose.**
+A backlog, such as the one the shared-mailbox outage left, drains gradually instead of dropping hundreds of files on the clinic at once.
+
+**The document is picked at random, not oldest first.**
+A document that fails every time, such as one hitting "name already in use", would otherwise block every document behind it, and the pending count would simply stop falling.
+Picked at random, it costs an occasional hour.
+
+**Redelivery never sends a batch again.**
+Batch rows are written once, by `ChiroPdfGenerationActivity`, which refuses a record whose pdf already exists, and `ChiroBatchSendBackgroundService` reads only their own `ProcessedAt`.
+Redelivery only uploads the pdf and sets `EmailDocument.ProcessedAt`, so a clinic or CC that already got the pdf in a batch doesn't get it again.
+A backfill resets `EmailDocuments.ProcessedAt` alone and must never touch `ChiroEmailBatches`.
+
+**Local runs redeliver too**, like the other sweeping services, and their uploads land under `localdev/` the same way the activity's do.
+
+It also catches orchestrations that were in flight during the 8.8 deploy, whose history names `EmailPdfActivity` and so can't replay into the new delivery activity.
+
 ## Names
 
 The file is named `{AttachmentName}.pdf`, the name the email attachment had, so files from before and after the change match.
