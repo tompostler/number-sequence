@@ -182,3 +182,27 @@ jobs:
       Invoke-RestMethod -Method Post -Uri https://po.tcp.wtf/randommessage -Headers @{ 'x-api-key' = '$(pobot-api-key)' } -ContentType 'application/json' -Body $body;
     condition: failed()
     displayName: Post NuGet publish message (failure)
+
+
+# A failed build skips PushNuget, so a scheduled or manual run would otherwise fail silently.
+# Its own job so the build job doesn't need the variable group for the pobot key.
+- job: PostBuildFailure
+  condition: and(failed(), eq(variables.isRelease, true))
+  dependsOn: DotnetBuild
+  pool:
+    vmImage: windows-latest
+  variables:
+  - group: tompostler
+
+  steps:
+
+  - checkout: none
+
+  - pwsh: |
+      $shortSha = '$(Build.SourceVersion)'.Substring(0, 7);
+      $body = @{
+        Title = "Build of $(Build.DefinitionName) $(Build.BuildNumber)+$shortSha failed";
+        Description = "``$(Build.SourceVersionMessage)``";
+      } | ConvertTo-Json -Compress;
+      Invoke-RestMethod -Method Post -Uri https://po.tcp.wtf/randommessage -Headers @{ 'x-api-key' = '$(pobot-api-key)' } -ContentType 'application/json' -Body $body;
+    displayName: Post build failure message
