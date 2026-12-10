@@ -1,5 +1,6 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.Build.NoTargets">
 
+  <!-- Only here to show the repo's non-project files in the solution; builds nothing. -->
   <ItemGroup>
     <None Include="$(RepoRoot)\.claude\**\*" Link=".claude\%(RecursiveDir)\%(Filename)%(Extension)" />
     <None Include="$(RepoRoot)\.config\**\*" Link=".config\%(RecursiveDir)\%(Filename)%(Extension)" />
