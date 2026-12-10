@@ -34,11 +34,13 @@ namespace number_sequence.Services.Background
             this.emailOptions = emailOptions.Value;
         }
 
-        protected override List<CronExpression> Crons =>
-        [
-            // On the 10th, 20th, and 30th of every month, at 10:10 AM
-            CronExpression.Parse("10 10 10,20,30 * *"),
-        ];
+        /// <summary>
+        /// On the 10th, 20th, and 30th of every month, at 10:10 AM.
+        /// Public so <see cref="ChiroPipelineHealthBackgroundService"/> can tell when a send has been missed.
+        /// </summary>
+        public static readonly CronExpression Schedule = CronExpression.Parse("10 10 10,20,30 * *");
+
+        protected override List<CronExpression> Crons => [Schedule];
 
         protected override async Task ExecuteOnceAsync(CancellationToken cancellationToken)
         {

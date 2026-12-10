@@ -78,6 +78,9 @@ $localSettings = [PSCustomObject]@{
         BggToken  = (Get-OptionalSecret 'library-lookup-bgg-token');
         TmdbToken = (Get-OptionalSecret 'library-lookup-tmdb-token');
     };
+    Pobot               = [PSCustomObject]@{
+        ApiKey = (Get-Secret 'pobot-api-key');
+    };
     Sql                 = [PSCustomObject]@{
         ConnectionString = (
             'Server=tcp:tompostler.database.windows.net,1433;Initial Catalog=nslocal;Persist Security Info=False;' `

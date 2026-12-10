@@ -1,0 +1,29 @@
+# Chiro pipeline alerts
+
+Once a day at 8 AM Central, `ChiroPipelineHealthBackgroundService` posts to pobot if any chiro work is stuck, and stays quiet when nothing is.
+
+## Why
+
+Every step of the pipeline retries on its own: `ReprocessChiroRegularlyBackgroundService` for pdf generation, `RedeliverChiroRegularlyBackgroundService` for the SharePoint upload, and the next scheduled run for batches.
+None of them says when retrying isn't working, and the page that shows it, `/ui/pdf-status`, only helps when someone opens it.
+The emailed pdfs stopped reaching SharePoint for two months before anyone noticed (see [`docs/chiro-pdf-delivery.md`](chiro-pdf-delivery.md)), and an alert is what would have caught that in a day.
+
+## What counts as stuck
+
+Each threshold sits past the point the step's own retries should have handled it, so a post means a person is needed.
+
+- **A record without a pdf for three hours.**
+  Reprocessing starts an hour after a record is recorded and retries hourly, so three hours is a couple of failed attempts.
+- **A pdf not delivered to SharePoint for a day.**
+  Redelivery takes one document an hour, so a day means a document keeps failing or a backlog is draining.
+  During a backfill this posts daily with a falling count, which is the progress report.
+- **A batch row that missed the last scheduled send.**
+  The schedule is `ChiroBatchSendBackgroundService.Schedule` itself rather than a copy, so a change to the send days moves the check with it.
+  It also catches a clinic abbreviation missing from `ChiroBatchMap`, which the sender only logs.
+
+A broken Logic App connection, an expired SharePoint sign-in, or a missing secret all show up as one of these.
+
+## Pobot
+
+`DataAccess/Pobot` posts `{ Title, Description }` with the `pobot-api-key` secret, the same endpoint and key the pipelines use for deploy and release results.
+Local runs prefix the title with `[LOCALDEV]`, keyed off `LocalDevToOverride` like the email and SharePoint paths, because `nslocal` is a copy of prod and its stuck work is prod's.

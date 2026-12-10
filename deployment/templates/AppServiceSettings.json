@@ -32,6 +32,9 @@
     "libraryLookupTmdbToken": {
       "type": "securestring"
     },
+    "pobotApiKey": {
+      "type": "securestring"
+    },
     "siteName": {
       "type": "string",
       "defaultValue": "ns-tcpwtf"
@@ -75,6 +78,7 @@
         "LANG": "en_US.UTF-8",
         "LibraryLookup__BggToken": "[parameters('libraryLookupBggToken')]",
         "LibraryLookup__TmdbToken": "[parameters('libraryLookupTmdbToken')]",
+        "Pobot__ApiKey": "[parameters('pobotApiKey')]",
         "Sql__ConnectionString": "[variables('sqlConnectionString')]",
         "Storage__ConnectionString": "[concat('DefaultEndpointsProtocol=https;AccountName=', variables('storageAccountName'), ';AccountKey=', listKeys(variables('storageAccountId'), '2019-06-01').keys[0].value, ';EndpointSuffix=', environment().suffixes.storage)]",
         "WEBSITE_HTTPLOGGING_RETENTION_DAYS": "7",

@@ -9,6 +9,7 @@ namespace number_sequence
             _ = services.Configure<Claude>(configuration.GetSection(nameof(Claude)));
             _ = services.Configure<Email>(configuration.GetSection(nameof(Email)));
             _ = services.Configure<LibraryLookup>(configuration.GetSection(nameof(LibraryLookup)));
+            _ = services.Configure<Pobot>(configuration.GetSection(nameof(Pobot)));
             _ = services.Configure<Sql>(configuration.GetSection(nameof(Sql)));
             _ = services.Configure<Storage>(configuration.GetSection(nameof(Storage)));
             return services;
@@ -53,6 +54,11 @@ namespace number_sequence
             /// A BoardGameGeek registered application token, for board games.
             /// </summary>
             public string BggToken { get; set; }
+        }
+
+        public sealed class Pobot
+        {
+            public string ApiKey { get; set; }
         }
 
         public sealed class Sql

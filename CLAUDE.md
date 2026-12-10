@@ -143,6 +143,10 @@ Constraints that will break things if forgotten:
 - **The delivery folder is read back out of the orchestration instance id**, so `ChiroOrchestrationNaming.InstanceId` must keep the template id as its second `_`-separated segment.
 - **Never log `ChiroSharePointUri`.** It carries the Logic App's signature.
 
+## Chiro pipeline alerts
+
+Full design notes: [`docs/chiro-pipeline-alerts.md`](docs/chiro-pipeline-alerts.md).
+
 ## Web login
 
 Full design notes: [`docs/web-login.md`](docs/web-login.md).

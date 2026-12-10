@@ -51,6 +51,8 @@ namespace number_sequence
             _ = services.AddSingleton<DataAccess.EmailDataAccess>();
             // SharePoint, for chiro pdfs
             _ = services.AddSingleton<DataAccess.ChiroSharePoint>();
+            // Pobot, for alerts
+            _ = services.AddSingleton<DataAccess.Pobot>();
             // SQL
             _ = services.AddDbContext<DataAccess.NsContext>((provider, options) => options
                   .UseSqlServer(
@@ -101,6 +103,7 @@ namespace number_sequence
             _ = services.AddHostedService<Services.Background.ChiroBatchSendBackgroundService>();
             _ = services.AddHostedService<Services.Background.ReprocessChiroRegularlyBackgroundService>();
             _ = services.AddHostedService<Services.Background.RedeliverChiroRegularlyBackgroundService>();
+            _ = services.AddHostedService<Services.Background.ChiroPipelineHealthBackgroundService>();
             _ = services.AddHostedService<Services.Background.ReprocessLedgerRegularlyBackgroundService>();
 
 

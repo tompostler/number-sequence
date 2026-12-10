@@ -30,6 +30,7 @@ jobs:
         -emailPassword "$(email-password)"
         -libraryLookupBggToken "$(library-lookup-bgg-token)"
         -libraryLookupTmdbToken "$(library-lookup-tmdb-token)"
+        -pobotApiKey "$(pobot-api-key)"
         -sqlServerName tompostler
         -sqlAdminPassword "$(tompostler-sqladmin-password)"
 

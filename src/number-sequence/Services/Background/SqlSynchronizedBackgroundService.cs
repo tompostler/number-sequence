@@ -11,7 +11,7 @@ namespace number_sequence.Services.Background
     public abstract class SqlSynchronizedBackgroundService : BackgroundService
     {
         // Personal project, align to my time zone
-        private static readonly TimeZoneInfo CentralUSTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Central Standard Time");
+        protected static readonly TimeZoneInfo CentralUSTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Central Standard Time");
 
         protected readonly IServiceProvider serviceProvider;
         protected readonly Sentinals sentinals;
