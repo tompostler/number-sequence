@@ -139,7 +139,7 @@ namespace number_sequence.Services.Background
                     new StringContent(JsonSerializer.Serialize(payload, RelaxedJson.Options), Encoding.UTF8, "application/json"),
                     cancellationToken);
                 this.logger.LogInformation($"Response: {response.StatusCode} {await response.Content.ReadAsStringAsync(cancellationToken)}");
-                _ = response.EnsureSuccessStatusCode();
+                LogicAppResponse.EnsureCompleted(response);
 
                 // And save the processing if it sent successfully.
                 _ = await nsContext.SaveChangesAsync(cancellationToken);

@@ -68,7 +68,7 @@ namespace number_sequence.DataAccess
                 new StringContent(JsonSerializer.Serialize(payload, RelaxedJson.Options), Encoding.UTF8, "application/json"),
                 cancellationToken);
             this.logger.LogInformation($"Response after {sw.ElapsedMilliseconds}ms: {response.StatusCode} {await response.Content.ReadAsStringAsync(cancellationToken)}");
-            _ = response.EnsureSuccessStatusCode();
+            LogicAppResponse.EnsureCompleted(response);
         }
 
         /// <summary>

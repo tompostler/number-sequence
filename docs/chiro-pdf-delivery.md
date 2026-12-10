@@ -25,7 +25,13 @@ It lives in the clinic's tenant, not in this repo, so this is the description to
 - **Trigger:** HTTP request with the json body `{ "folder": "canine", "name": "<attachment>.pdf", "contentBytes": "<base64>" }`.
   The names are pinned with `JsonPropertyName` on `ChiroSharePoint.Payload`, since `RelaxedJson.Options` would otherwise send them PascalCase.
 - **Action:** SharePoint "Create file" at the root folder joined with `folder`, named `name`, with the content `base64ToBinary(contentBytes)`.
+- **Response:** 200 from a Response action after "Create file", and 500 from a second one that runs only if "Create file" fails.
 - **Configured in the Logic App:** the site and root folder, so nothing identifying the clinic's tenant is in this public repo.
+
+Both chiro Logic Apps, this one and the batch one behind `ChiroBatchUri`, have to answer from a Response action placed after their real work.
+Without one, the trigger replies 202 as soon as the run starts, and a caller that took any 2xx as success marked rows done whether the work happened or not.
+So `LogicAppResponse.EnsureCompleted` accepts only 200, and calls out a 202 as the missing Response action.
+The asynchronous response setting, a 202 with a `Location` to poll, is for runs longer than the two-minute request timeout, which one file or one email never needs, and `HttpClient` doesn't follow it anyway.
 
 The trigger url, with its signature, is the `email-chiro-sharepoint-uri` secret, wired to `Email__ChiroSharePointUri` the same way as `email-chiro-batch-uri`.
 `ChiroSharePoint` never logs it.
