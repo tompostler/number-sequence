@@ -108,6 +108,6 @@ namespace number_sequence.Services.Background
                 cancellationToken);
         }
 
-        private static string Central(DateTimeOffset value) => $"{TimeZoneInfo.ConvertTime(value, CentralUSTimeZone):yyyy-MM-dd HH:mm} Central";
+        private static string Central(DateTimeOffset value) => $"{TimeZoneInfo.ConvertTime(value, CentralUSTimeZone):yyyy-MM-dd HH:mm} CT";
     }
 }
