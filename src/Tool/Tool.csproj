@@ -10,6 +10,8 @@
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>ns</ToolCommandName>
+    <!-- Runs on the next major runtime when none of the shipped frameworks is installed; multi-targeting only helps consumers on older frameworks. -->
+    <RollForward>Major</RollForward>
 
     <Description>dotnet tool for the ns.tcp.wtf project.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
