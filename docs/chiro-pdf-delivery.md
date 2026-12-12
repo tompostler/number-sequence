@@ -63,7 +63,6 @@ It also catches orchestrations that were in flight during the 8.8 deploy, whose 
 ## The October backfill
 
 The `BackfillChiroSharePointDelivery` migration reset `ProcessedAt` on the chiro email documents created from 2026-10-01 (Central) until 8.8 was committed, which redelivery then drains one an hour.
-To catch up within a day, redelivery runs every 2 minutes instead of every hour until the backlog is drained, and that change is reverted afterward.
 It ends at the commit rather than running to the present because documents created after the deploy were already uploaded, and "Create file" would fail on them as duplicates.
 A form submitted between the commit and the deploy going live, if any, was emailed and isn't covered.
 A document from the window that the automation did manage to copy fails the same way and stays pending; its file is already in SharePoint, so set its `ProcessedAt` by hand.

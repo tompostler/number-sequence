@@ -27,8 +27,7 @@ namespace number_sequence.Services.Background
             this.chiroSharePoint = chiroSharePoint;
         }
 
-        // Temporarily every 2 minutes to drain the October backfill; revert to an hour once it is caught up.
-        protected override TimeSpan? Interval => TimeSpan.FromMinutes(2);
+        protected override TimeSpan? Interval => TimeSpan.FromHours(1);
 
         protected override async Task ExecuteOnceAsync(CancellationToken cancellationToken)
         {
