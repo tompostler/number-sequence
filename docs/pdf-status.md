@@ -50,6 +50,17 @@ Each match side is now grouped once and equality-joined.
 `MigrationService` also raises the command timeout to 3 minutes on its own context, so a backfill isn't held to a limit meant for requests.
 The app-wide timeout stays at the default, since a request that takes 30 seconds is a bug worth hearing about.
 
+## Document name column
+
+Each email document section shows one name per row, the one its recipient actually sees, rather than both `Subject` and `AttachmentName`.
+Chiro Documents shows the file name, because since 8.8 those pdfs go to the clinic's SharePoint instead of being emailed (see [`docs/chiro-pdf-delivery.md`](chiro-pdf-delivery.md)), so the subject is never sent anywhere.
+Ledger Email Documents shows the subject, because those are still emailed, and the attachment name is the same id, business, customer and title with the punctuation replaced by `-`.
+Unclassified shows both, since it exists to debug a creation site that forgot `Kind` and is the one place every field helps.
+Older chiro rows were emailed, but their subject carries nothing the file name doesn't, so they show the file name too.
+
+The choice is the section's, passed to `_EmailDocumentTable` through `EmailDocumentTableModel`, not read off each row's `Kind`.
+The api and the `ns pdf-status` output still carry both fields.
+
 ## Chiro forms per clinic chart
 
 The "Chiro Forms Per Clinic" section renders a PNG stacked bar chart, one bar per day over the page's `daysLookback` window, each bar segmented by clinic.
