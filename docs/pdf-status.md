@@ -16,11 +16,14 @@ The windowed lists (chiro records, the three email document lists and chiro batc
 Pending means `ProcessedAt` is null, the same test as the page's Pending badge.
 The sort is in the query, before `takeAmount`, rather than on the page, so a pending row can't be pushed past the take by newer finished rows.
 Re-sorting only the returned rows would leave that failure in place.
-`daysLookback` still applies, so a pending row older than the window shows only in the unbounded sections below.
+Pending rows also ignore `daysLookback`, so a row stuck longer than the window still shows at the top of its list.
+The lookback only bounds finished rows, and it sets the charts' window.
+Before this, the email document lists had no unbounded pending section, so a document stuck past the lookback vanished from the page entirely.
+A row can now only be missing from its list when more rows are pending than `takeAmount`, which is what the unbounded sections below still cover.
 
 ## Chiro batch pending counts
 
-The "Chiro Batches" table is windowed by `daysLookback`/`takeAmount` like the other sections, so a straggler that has been stuck pending for longer than the lookback window silently drops off the page.
+The "Chiro Batches" table is capped by `takeAmount` like the other lists, so when more batch rows are pending than the take, some of them aren't listed.
 The "Chiro Batch Pending Counts" section exists to catch that: it queries `ChiroEmailBatches` for `ProcessedAt == null` with no date/take bound, then groups by `(ClinicAbbreviation, CcEmail)` and counts.
 That tuple is always populated on exactly one side per row — `ChiroPdfGenerationActivity` writes a clinic row and a separate row per CC address, never both on the same row — so grouping by the pair is equivalent to grouping by destination.
 
@@ -28,7 +31,7 @@ This section is what should be checked first when `ChiroBatchSendBackgroundServi
 
 ## Chiro records pending
 
-"Chiro Records Pending" is the same shape as "Chiro Batch Pending Counts" but for `ChiroRecords`: unbounded by `daysLookback`/`takeAmount`, so a record stuck failing pdf generation stays visible instead of aging out of the windowed "Chiro Records" table above it.
+"Chiro Records Pending" is the same shape as "Chiro Batch Pending Counts" but for `ChiroRecords`: unbounded by `takeAmount`, so every record stuck failing pdf generation stays visible even when more are pending than the "Chiro Records" table above it holds.
 It isn't grouped into counts like the batch section, since each record is individually actionable — its attempt count (`ChiroRecord.ProcessAttempt`) is the signal for whether `ReprocessChiroRegularlyBackgroundService` has had a chance to retry it yet, versus whether it's still within the original orchestration's own retry window.
 See [`docs/chiro-pdf-retry.md`](chiro-pdf-retry.md) for why retries work this way.
 

@@ -59,11 +59,12 @@ namespace number_sequence.Controllers
             string accountName = this.User.Identity.Name;
 
             // The windowed lists put pending rows (ProcessedAt null) first, before the take, so a pending row can't be pushed
-            // past takeAmount by newer finished ones.
+            // past takeAmount by newer finished ones. Pending rows also ignore daysLookback, so one stuck longer than the
+            // window still shows; the lookback only bounds finished rows.
             if (hasChiroAccess)
             {
                 chiroRecords = await nsContext.ChiroRecords
-                                                .Where(r => r.RecordedAt > daysAgo)
+                                                .Where(r => r.ProcessedAt == null || r.RecordedAt > daysAgo)
                                                 .OrderBy(r => r.ProcessedAt == null ? 0 : 1)
                                                 .ThenByDescending(r => r.RecordedAt)
                                                 .Take(takeAmount)
@@ -71,13 +72,13 @@ namespace number_sequence.Controllers
                                                 .ToListAsync();
                 chiroBatches = await nsContext.ChiroEmailBatches
                                                 .AsNoTracking()
-                                                .Where(r => r.CreatedDate > daysAgo)
+                                                .Where(r => r.ProcessedAt == null || r.CreatedDate > daysAgo)
                                                 .OrderBy(r => r.ProcessedAt == null ? 0 : 1)
                                                 .ThenByDescending(r => r.CreatedDate)
                                                 .Take(takeAmount)
                                                 .ToListAsync();
 
-                // Not bound by daysLookback/takeAmount - a stuck straggler outside that window should still show up.
+                // Not bound by takeAmount, so the true backlog shows even when more rows are pending than the lists above can hold.
                 pendingChiroBatches = await nsContext.ChiroEmailBatches
                                                 .AsNoTracking()
                                                 .Where(r => r.ProcessedAt == null)
@@ -95,7 +96,7 @@ namespace number_sequence.Controllers
             Task<List<Models.EmailDocument>> emailDocumentsAsync(Expression<Func<Models.EmailDocument, bool>> filter)
                 => nsContext.EmailDocuments
                             .AsNoTracking()
-                            .Where(r => r.CreatedDate > daysAgo)
+                            .Where(r => r.ProcessedAt == null || r.CreatedDate > daysAgo)
                             .Where(filter)
                             .OrderBy(r => r.ProcessedAt == null ? 0 : 1)
                             .ThenByDescending(r => r.CreatedDate)

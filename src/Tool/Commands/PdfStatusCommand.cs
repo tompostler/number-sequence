@@ -11,12 +11,12 @@ namespace TcpWtf.NumberSequence.Tool.Commands
         {
             Option<int> takeAmountOption = new("--take")
             {
-                Description = "How many records of each type to return, within the days of lookback ordered by most recent first.",
+                Description = "How many records of each type to return: pending ones first, then the most recent within the days of lookback.",
                 DefaultValueFactory = _ => 20,
             };
             Option<int> daysLookbackOption = new("--days-lookback")
             {
-                Description = "How many days of lookback.",
+                Description = "How many days of lookback, for finished records and the chart. Pending records are returned however old they are.",
                 DefaultValueFactory = _ => 90,
             };
             Option<FileInfo> chartOption = new("--chart")
