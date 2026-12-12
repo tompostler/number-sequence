@@ -58,18 +58,22 @@ namespace number_sequence.Controllers
             bool hasLedgerAccess = this.User.IsInRole(AccountRoles.Ledger);
             string accountName = this.User.Identity.Name;
 
+            // The windowed lists put pending rows (ProcessedAt null) first, before the take, so a pending row can't be pushed
+            // past takeAmount by newer finished ones.
             if (hasChiroAccess)
             {
                 chiroRecords = await nsContext.ChiroRecords
                                                 .Where(r => r.RecordedAt > daysAgo)
-                                                .OrderByDescending(r => r.RecordedAt)
+                                                .OrderBy(r => r.ProcessedAt == null ? 0 : 1)
+                                                .ThenByDescending(r => r.RecordedAt)
                                                 .Take(takeAmount)
                                                 .Select(toChiroRecordRow)
                                                 .ToListAsync();
                 chiroBatches = await nsContext.ChiroEmailBatches
                                                 .AsNoTracking()
                                                 .Where(r => r.CreatedDate > daysAgo)
-                                                .OrderByDescending(r => r.CreatedDate)
+                                                .OrderBy(r => r.ProcessedAt == null ? 0 : 1)
+                                                .ThenByDescending(r => r.CreatedDate)
                                                 .Take(takeAmount)
                                                 .ToListAsync();
 
@@ -93,7 +97,8 @@ namespace number_sequence.Controllers
                             .AsNoTracking()
                             .Where(r => r.CreatedDate > daysAgo)
                             .Where(filter)
-                            .OrderByDescending(r => r.CreatedDate)
+                            .OrderBy(r => r.ProcessedAt == null ? 0 : 1)
+                            .ThenByDescending(r => r.CreatedDate)
                             .Take(takeAmount)
                             .ToListAsync();
 

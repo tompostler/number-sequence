@@ -10,6 +10,14 @@ Where those times come from, and how to read rows older than them, is in [`docs/
 Every table on the page sits in a `.table-responsive` wrapper, so one wider than the container scrolls inside it rather than spilling out past the layout.
 Cells are `text-nowrap` and the ids can't wrap, so on a phone they all would.
 
+## Pending first
+
+The windowed lists (chiro records, the three email document lists and chiro batches) sort pending rows first, then newest first.
+Pending means `ProcessedAt` is null, the same test as the page's Pending badge.
+The sort is in the query, before `takeAmount`, rather than on the page, so a pending row can't be pushed past the take by newer finished rows.
+Re-sorting only the returned rows would leave that failure in place.
+`daysLookback` still applies, so a pending row older than the window shows only in the unbounded sections below.
+
 ## Chiro batch pending counts
 
 The "Chiro Batches" table is windowed by `daysLookback`/`takeAmount` like the other sections, so a straggler that has been stuck pending for longer than the lookback window silently drops off the page.
