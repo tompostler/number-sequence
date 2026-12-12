@@ -17,7 +17,7 @@ namespace TcpWtf.NumberSequence.Tool.Commands
             Option<int> daysLookbackOption = new("--days-lookback")
             {
                 Description = "How many days of lookback.",
-                DefaultValueFactory = _ => 30,
+                DefaultValueFactory = _ => 90,
             };
             Option<FileInfo> chartOption = new("--chart")
             {

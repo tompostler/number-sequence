@@ -29,7 +29,7 @@ namespace number_sequence.Pages.UI.PdfStatus
         public int TakeAmount { get; set; } = 20;
 
         [FromQuery]
-        public int DaysLookback { get; set; } = 30;
+        public int DaysLookback { get; set; } = 90;
 
         public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
         {

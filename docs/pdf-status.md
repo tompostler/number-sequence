@@ -90,7 +90,9 @@ Manual items (one per clinic, carrying the color) go on `legendPanel.Legend.Manu
 ScottPlot 5's stock padding/margins are generous enough to leave a visible band of dead space around a small chart like this - the `PixelPadding` values on `legendPanel` and `legendPanel.Legend` (`Padding`, `Margin`, `SymbolWidth`, `SymbolPadding`, `InterItemPadding`) and the axis margins (`plot.Axes.Margins(left:, right:, bottom:, top:)`) are deliberately trimmed below the library defaults for that reason.
 `PixelPadding`'s two-argument constructor takes *per-side* pixels - the `.Horizontal`/`.Vertical` properties it exposes are already doubled (both sides summed), which reads as a doubling bug the first time you print one.
 
-X-axis labels thin out for wide `daysLookback` windows instead of a fixed cadence like "every 7 days": `maxLabels = width / 40` and the label step is derived from `days.Count / maxLabels`, walking backward from the most recent day so today always keeps a label. 40px/label is the same budget the default 30-day window already renders comfortably at the UI's 1200px chart, so the 30-day case is untouched (`step == 1`) and only wider windows thin out.
+X-axis labels thin out for wide `daysLookback` windows instead of a fixed cadence like "every 7 days": `maxLabels = width / 40` and the label step is derived from `days.Count / maxLabels`, walking backward from the most recent day so today always keeps a label.
+40px/label is the budget a 30-day window renders comfortably at the UI's 1440px chart, so a 30-day window keeps every label (`step == 1`) and only wider windows thin out.
+The default 90-day window labels every third day there.
 Every day still gets a bar - only the axis text gets sparser - so this doesn't cost any resolution the way capping `daysLookback` would.
 
 ## Chiro forms per account chart

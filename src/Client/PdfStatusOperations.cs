@@ -20,7 +20,7 @@ namespace TcpWtf.NumberSequence.Client
         public async Task<PdfStatus> GetAsync(
             string timeZone = null,
             int takeAmount = 20,
-            int daysLookback = 30,
+            int daysLookback = 90,
             CancellationToken cancellationToken = default)
         {
             HttpResponseMessage response = await this.nsTcpWtfClient.SendRequestAsync(
@@ -37,7 +37,7 @@ namespace TcpWtf.NumberSequence.Client
         /// </summary>
         public async Task<byte[]> GetChartAsync(
             string timeZone = null,
-            int daysLookback = 30,
+            int daysLookback = 90,
             int width = 2560,
             int height = 1440,
             ChiroChartGrouping groupBy = ChiroChartGrouping.Clinic,

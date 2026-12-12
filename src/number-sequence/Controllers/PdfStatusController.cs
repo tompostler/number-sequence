@@ -31,7 +31,7 @@ namespace number_sequence.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAsync(
             [FromQuery] int takeAmount = 20,
-            [FromQuery] int daysLookback = 30,
+            [FromQuery] int daysLookback = 90,
             [FromQuery] string timeZone = null)
         {
             if (!TimeZones.TryResolve(timeZone, out TimeZoneInfo zone))
@@ -262,7 +262,7 @@ namespace number_sequence.Controllers
 
         [HttpGet("chart")]
         public async Task<IActionResult> GetChartAsync(
-            [FromQuery] int daysLookback = 30,
+            [FromQuery] int daysLookback = 90,
             [FromQuery] int width = 2560,
             [FromQuery] int height = 1440,
             [FromQuery] ChiroChartGrouping groupBy = ChiroChartGrouping.Clinic,
