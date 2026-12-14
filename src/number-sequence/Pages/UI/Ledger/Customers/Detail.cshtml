@@ -24,3 +24,157 @@
   <dt class="text-muted small">Modified (@DateTimeOffsetExtensions.TimeZoneLabel)</dt>
   <dd>@Model.Customer.ModifiedDate.ToTimeDisplay()</dd>
 </dl>
+
+<h4 class="mt-4">Outstanding</h4>
+@if (Model.Outstanding.Count == 0)
+{
+  <p class="text-muted">Nothing outstanding.</p>
+}
+else
+{
+  <div class="table-responsive">
+    <table class="table table-sm w-auto">
+      <thead>
+        <tr>
+          <th>Business</th>
+          <th class="text-nowrap text-end">Open</th>
+          <th class="text-nowrap text-end">Outstanding</th>
+          <th class="text-nowrap text-end">Overdue</th>
+          <th class="text-nowrap">Oldest due</th>
+          <th class="text-nowrap">Last payment</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var r in Model.Outstanding)
+        {
+          var overdue = r.OverdueBalance(Model.Today);
+          <tr>
+            <td>@r.Business.Name</td>
+            <td class="text-end">@r.OpenInvoices.Count</td>
+            <td class="text-end text-nowrap">@r.OpenBalance.ToCurrencyDisplay()</td>
+            <td class="text-end text-nowrap @(overdue > 0 ? "text-danger fw-semibold" : "")">@overdue.ToCurrencyDisplay()</td>
+            <td class="text-nowrap @(r.OldestDueDate < Model.Today ? "text-danger" : "")">@r.OldestDueDate?.ToString("yyyy-MM-dd")</td>
+            <td class="text-nowrap">@r.LastPaymentDate?.ToString("yyyy-MM-dd")</td>
+            <td class="text-nowrap">
+              <a href="/ui/ledger/customers/@Model.Customer.Id/apply-payment?businessId=@r.Business.Id" class="btn btn-sm btn-outline-primary py-0">Apply payment</a>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<h4 class="mt-4">Invoices</h4>
+@if (Model.Invoices.Count == 0)
+{
+  <p class="text-muted">No invoices@(Model.InvoiceSkip > 0 ? " on this page" : " yet").</p>
+}
+else
+{
+  <div class="table-responsive">
+    <table class="table table-striped table-sm">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Business</th>
+          <th class="text-nowrap">Due</th>
+          <th class="text-nowrap text-end">Total</th>
+          <th class="text-nowrap text-end">Total Paid</th>
+          <th class="text-nowrap text-end">Balance</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var inv in Model.Invoices)
+        {
+          <tr>
+            <td class="text-nowrap"><a href="/ui/ledger/invoices/@inv.Id">@inv.FriendlyId</a></td>
+            <td>@inv.Title</td>
+            <td class="text-nowrap">@inv.Business.Name</td>
+            <td class="text-nowrap">@inv.DueDate.ToString("yyyy-MM-dd")</td>
+            <td class="text-nowrap text-end">@inv.Total.ToCurrencyDisplay()</td>
+            <td class="text-nowrap text-end">@inv.TotalPaid.ToCurrencyDisplay()</td>
+            <td class="text-nowrap text-end">@inv.Balance.ToCurrencyDisplay()</td>
+            <td class="text-nowrap">
+              @if (inv.PaidDate.HasValue)
+              {
+                <span class="badge bg-success">Paid @inv.PaidDate.Value.ToString("yyyy-MM-dd")</span>
+              }
+              else if (inv.Balance > 0 && inv.DueDate < Model.Today)
+              {
+                <span class="badge bg-danger">Overdue</span>
+              }
+              @if (inv.ProcessedAt.HasValue)
+              {
+                <span class="badge bg-secondary">PDF</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+@if (Model.InvoiceSkip > 0 || Model.HasMoreInvoices)
+{
+  <div class="d-flex gap-2 mt-2">
+    @if (Model.InvoiceSkip > 0)
+    {
+      <a href="/ui/ledger/customers/@Model.Customer.Id?InvoiceSkip=@Model.PreviousInvoiceSkip" class="btn btn-sm btn-outline-secondary">&larr; Prev</a>
+    }
+    @if (Model.HasMoreInvoices)
+    {
+      <a href="/ui/ledger/customers/@Model.Customer.Id?InvoiceSkip=@Model.NextInvoiceSkip" class="btn btn-sm btn-outline-secondary">Next &rarr;</a>
+    }
+  </div>
+}
+
+<h4 class="mt-4">Statements</h4>
+@if (Model.Statements.Count == 0)
+{
+  <p class="text-muted">No statements yet.</p>
+}
+else
+{
+  <div class="table-responsive">
+    <table class="table table-striped table-sm">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Business</th>
+          <th class="text-nowrap">Period</th>
+          <th class="text-nowrap text-end">Billed</th>
+          <th class="text-nowrap text-end">Balance</th>
+          <th class="text-nowrap">Created (@DateTimeOffsetExtensions.TimeZoneLabel)</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var s in Model.Statements)
+        {
+          <tr>
+            <td class="text-nowrap"><a href="/ui/ledger/statements/@s.Id">@s.FriendlyId</a></td>
+            <td class="text-nowrap">@s.Business.Name</td>
+            <td class="text-nowrap">@s.InvoiceStartDate.ToString("yyyy-MM-dd") – @s.InvoiceEndDate.ToString("yyyy-MM-dd")</td>
+            <td class="text-nowrap text-end">@s.TotalBilled.ToCurrencyDisplay()</td>
+            <td class="text-nowrap text-end">@s.Balance.ToCurrencyDisplay()</td>
+            <td class="text-nowrap">@s.CreatedDate.ToDateDisplay()</td>
+            <td class="text-nowrap">
+              @if (s.ProcessedAt.HasValue)
+              {
+                <span class="badge bg-secondary">PDF</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (Model.HasMoreStatements)
+  {
+    <p class="small text-muted">Showing the newest @Model.Statements.Count.</p>
+  }
+}

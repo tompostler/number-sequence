@@ -47,6 +47,19 @@ namespace TcpWtf.NumberSequence.Client
         }
 
         /// <summary>
+        /// Get one customer's invoices, unpaid first, then by paid date, newest first.
+        /// </summary>
+        public async Task<List<Invoice>> GetCustomerInvoicesAsync(long customerId, int skip = 0, int take = 20, CancellationToken cancellationToken = default)
+        {
+            HttpResponseMessage response = await this.nsTcpWtfClient.SendRequestAsync(
+                () => new HttpRequestMessage(
+                    HttpMethod.Get,
+                    $"ledger/invoices?customerId={customerId}&skip={skip}&take={take}"),
+                cancellationToken);
+            return await response.Content.ReadJsonAsAsync<List<Invoice>>(cancellationToken);
+        }
+
+        /// <summary>
         /// Mark an existing invoice ready for PDF processing.
         /// </summary>
         public async Task<Invoice> UpdateInvoiceForProcessAsync(long id, CancellationToken cancellationToken = default)

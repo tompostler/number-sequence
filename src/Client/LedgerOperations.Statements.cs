@@ -47,6 +47,19 @@ namespace TcpWtf.NumberSequence.Client
         }
 
         /// <summary>
+        /// Get one customer's statements, newest first.
+        /// </summary>
+        public async Task<List<Statement>> GetCustomerStatementsAsync(long customerId, int skip = 0, int take = 10, CancellationToken cancellationToken = default)
+        {
+            HttpResponseMessage response = await this.nsTcpWtfClient.SendRequestAsync(
+                () => new HttpRequestMessage(
+                    HttpMethod.Get,
+                    $"ledger/statements?customerId={customerId}&skip={skip}&take={take}"),
+                cancellationToken);
+            return await response.Content.ReadJsonAsAsync<List<Statement>>(cancellationToken);
+        }
+
+        /// <summary>
         /// Update an existing statement for processing.
         /// </summary>
         public async Task<Statement> UpdateStatementForProcessAsync(long id, CancellationToken cancellationToken = default)

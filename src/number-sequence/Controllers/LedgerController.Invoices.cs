@@ -38,7 +38,7 @@ namespace number_sequence.Controllers
         }
 
         [HttpGet("invoices")]
-        public async Task<IActionResult> GetsAsync(CancellationToken cancellationToken, [FromQuery] int skip = 0, [FromQuery] int take = 10)
+        public async Task<IActionResult> GetsAsync(CancellationToken cancellationToken, [FromQuery] int skip = 0, [FromQuery] int take = 10, [FromQuery] long? customerId = null)
         {
             using IServiceScope scope = this.serviceProvider.CreateScope();
             using NsContext nsContext = scope.ServiceProvider.GetRequiredService<NsContext>();
@@ -51,6 +51,7 @@ namespace number_sequence.Controllers
                 .Include(x => x.Lines)
                 .Include(x => x.Payments)
                 .Where(x => x.AccountName == this.User.Identity.Name)
+                .Where(x => customerId == null || x.Customer.Id == customerId)
                 .OrderByDescending(x => x.PaidDate ?? DateOnly.MaxValue)
                 .ThenByDescending(x => x.ModifiedDate)
                 .Skip(skip)

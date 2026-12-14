@@ -31,3 +31,15 @@ The page passes `TimeZones.Today(Request)`.
 An invoice is overdue from the day after its due date.
 
 The page sorts customers by overdue amount, then open balance, then name, so the ones to chase are at the top; a customer's business rows are ordered by business name.
+
+## Customer page
+
+The customer page shows the same receivables for one customer, limited to the businesses where something is open, each with its "Apply payment" link.
+Below that are the customer's invoices, 20 at a time, and their newest 10 statements.
+Both lists come from the account-wide list endpoints with a `customerId` filter (`GetCustomerInvoicesAsync`, `GetCustomerStatementsAsync`).
+They are separate Client methods rather than a new optional parameter on `GetInvoicesAsync` and `GetStatementsAsync`, because adding a parameter changes those methods' signatures, a binary break for anything compiled against the published Client.
+A `long` overload of `GetInvoicesAsync(int skip, ...)` was avoided as well: a call with an int literal would silently bind to the paging overload.
+
+The invoices come in the list endpoint's order, unpaid first and then by paid date, newest first, so the open ones lead without a second request.
+An invoice past due with a balance gets an Overdue badge, decided against `TimeZones.Today(Request)` like the receivable columns.
+Statements have no paging on the page, because a customer gets few of them.
