@@ -27,23 +27,13 @@ namespace number_sequence.Controllers
             }
 
             payment.AccountName = accountName;
-            payment.Invoice = invoice;
-            invoice.Payments.Add(payment);
-
-            // Auto-set PaidDate when payments first cover the total.
-            if (!invoice.PaidDate.HasValue && invoice.TotalPaid >= invoice.Total)
-            {
-                invoice.PaidDate = payment.PaymentDate;
-            }
+            ApplyInvoicePayment(invoice, payment);
 
             invoice.ModifiedDate = DateTimeOffset.UtcNow;
             _ = await nsContext.SaveChangesAsync(cancellationToken);
 
-            if ((invoice.ProcessedAt.HasValue || invoice.ReadyForProcessing || invoice.ReprocessRegularly) && !invoice.PaidDate.HasValue)
+            if (await this.RetriggerUnpaidInvoicePdfAsync(invoice, cancellationToken))
             {
-                invoice.ReadyForProcessing = true;
-                invoice.ProcessedAt = default;
-                await this.TriggerInvoicePdfAsync(invoice, cancellationToken);
                 _ = await nsContext.SaveChangesAsync(cancellationToken);
             }
 
@@ -92,11 +82,8 @@ namespace number_sequence.Controllers
             invoice.ModifiedDate = DateTimeOffset.UtcNow;
             _ = await nsContext.SaveChangesAsync(cancellationToken);
 
-            if ((invoice.ProcessedAt.HasValue || invoice.ReadyForProcessing || invoice.ReprocessRegularly) && !invoice.PaidDate.HasValue)
+            if (await this.RetriggerUnpaidInvoicePdfAsync(invoice, cancellationToken))
             {
-                invoice.ReadyForProcessing = true;
-                invoice.ProcessedAt = default;
-                await this.TriggerInvoicePdfAsync(invoice, cancellationToken);
                 _ = await nsContext.SaveChangesAsync(cancellationToken);
             }
 
@@ -140,15 +127,43 @@ namespace number_sequence.Controllers
             invoice.ModifiedDate = DateTimeOffset.UtcNow;
             _ = await nsContext.SaveChangesAsync(cancellationToken);
 
-            if ((invoice.ProcessedAt.HasValue || invoice.ReadyForProcessing || invoice.ReprocessRegularly) && !invoice.PaidDate.HasValue)
+            if (await this.RetriggerUnpaidInvoicePdfAsync(invoice, cancellationToken))
             {
-                invoice.ReadyForProcessing = true;
-                invoice.ProcessedAt = default;
-                await this.TriggerInvoicePdfAsync(invoice, cancellationToken);
                 _ = await nsContext.SaveChangesAsync(cancellationToken);
             }
 
             return this.Ok(invoice);
+        }
+
+        private static void ApplyInvoicePayment(Invoice invoice, InvoicePayment payment)
+        {
+            payment.Invoice = invoice;
+            invoice.Payments.Add(payment);
+
+            // Auto-set PaidDate when payments first cover the total.
+            if (!invoice.PaidDate.HasValue && invoice.TotalPaid >= invoice.Total)
+            {
+                invoice.PaidDate = payment.PaymentDate;
+            }
+        }
+
+        /// <summary>
+        /// Re-renders the pdf of an invoice whose pdf is in play and that still has a balance, so the pdf shows the payments.
+        /// A paid invoice is left alone, so paying one off doesn't send another pdf.
+        /// The caller saves afterward, because this bumps <see cref="Invoice.ProccessAttempt"/>.
+        /// </summary>
+        /// <returns>Whether a pdf was triggered.</returns>
+        private async Task<bool> RetriggerUnpaidInvoicePdfAsync(Invoice invoice, CancellationToken cancellationToken)
+        {
+            if (!(invoice.ProcessedAt.HasValue || invoice.ReadyForProcessing || invoice.ReprocessRegularly) || invoice.PaidDate.HasValue)
+            {
+                return false;
+            }
+
+            invoice.ReadyForProcessing = true;
+            invoice.ProcessedAt = default;
+            await this.TriggerInvoicePdfAsync(invoice, cancellationToken);
+            return true;
         }
     }
 }
