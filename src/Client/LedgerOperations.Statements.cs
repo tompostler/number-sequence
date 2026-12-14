@@ -34,14 +34,14 @@ namespace TcpWtf.NumberSequence.Client
         }
 
         /// <summary>
-        /// Get existing statements.
+        /// Get a page of existing statements, newest first.
         /// </summary>
-        public async Task<List<Statement>> GetStatementsAsync(CancellationToken cancellationToken = default)
+        public async Task<List<Statement>> GetStatementsAsync(int skip, int take, CancellationToken cancellationToken = default)
         {
             HttpResponseMessage response = await this.nsTcpWtfClient.SendRequestAsync(
                 () => new HttpRequestMessage(
                     HttpMethod.Get,
-                    "ledger/statements"),
+                    $"ledger/statements?skip={skip}&take={take}"),
                 cancellationToken);
             return await response.Content.ReadJsonAsAsync<List<Statement>>(cancellationToken);
         }

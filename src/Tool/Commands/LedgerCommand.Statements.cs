@@ -56,10 +56,10 @@ namespace TcpWtf.NumberSequence.Tool.Commands
             PrintSingleStatement(statement);
         }
 
-        private static async Task HandleStatementListAsync(Stamp stamp, Verbosity verbosity)
+        private static async Task HandleStatementListAsync(int skip, int take, Stamp stamp, Verbosity verbosity)
         {
             NsTcpWtfClient client = new(new Logger<NsTcpWtfClient>(verbosity), TokenProvider.GetAsync, stamp);
-            List<Contracts.Ledger.Statement> statements = await client.Ledger.GetStatementsAsync();
+            List<Contracts.Ledger.Statement> statements = await client.Ledger.GetStatementsAsync(skip, take);
 
             Console.WriteLine();
             PrintStatements(statements.ToArray());

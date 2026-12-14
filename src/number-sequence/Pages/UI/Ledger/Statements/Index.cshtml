@@ -2,6 +2,8 @@
 @model number_sequence.Pages.UI.Ledger.Statements.IndexModel
 @{
   ViewData["Title"] = "Statements";
+  int prevSkip = Math.Max(0, Model.Skip - 20);
+  int nextSkip = Model.Skip + 20;
 }
 
 <div class="d-flex align-items-center gap-3 mb-4">
@@ -12,7 +14,7 @@
 
 @if (Model.Statements.Count == 0)
 {
-  <p class="text-muted">No statements yet.</p>
+  <p class="text-muted">No statements@(Model.Skip > 0 ? " on this page" : " yet").</p>
 }
 else
 {
@@ -52,4 +54,18 @@ else
       }
     </tbody>
   </table>
+}
+
+@if (Model.Skip > 0 || Model.HasMore)
+{
+  <div class="d-flex gap-2 mt-2">
+    @if (Model.Skip > 0)
+    {
+      <a href="/ui/ledger/statements?Skip=@prevSkip" class="btn btn-sm btn-outline-secondary">&larr; Prev</a>
+    }
+    @if (Model.HasMore)
+    {
+      <a href="/ui/ledger/statements?Skip=@nextSkip" class="btn btn-sm btn-outline-secondary">Next &rarr;</a>
+    }
+  </div>
 }

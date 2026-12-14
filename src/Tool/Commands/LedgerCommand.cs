@@ -288,10 +288,14 @@ namespace TcpWtf.NumberSequence.Tool.Commands
                     return HandleStatementGetAsync(statementId, stamp, verbosity);
                 });
 
-            Command statementListCommand = new("list", "List existing statements.")
+            Option<int> statementSkipOption = new("--skip") { Description = "How many statements to skip, newest first.", DefaultValueFactory = _ => 0 };
+            Option<int> statementTakeOption = new("--take") { Description = "How many statements to return.", DefaultValueFactory = _ => 10 };
+            Command statementListCommand = new("list", "List existing statements, newest first.")
             {
                 stampOption,
                 verbosityOption,
+                statementSkipOption,
+                statementTakeOption,
             };
             statementListCommand.AddListAliases();
             statementListCommand.SetAction(
@@ -299,7 +303,9 @@ namespace TcpWtf.NumberSequence.Tool.Commands
                 {
                     Stamp stamp = parseResult.GetRequiredValue(stampOption);
                     Verbosity verbosity = parseResult.GetRequiredValue(verbosityOption);
-                    return HandleStatementListAsync(stamp, verbosity);
+                    int skip = parseResult.GetValue(statementSkipOption);
+                    int take = parseResult.GetValue(statementTakeOption);
+                    return HandleStatementListAsync(skip, take, stamp, verbosity);
                 });
 
             Command statementProcessCommand = new("process", "Mark a specific statement for [re-]processing to pdf.")
