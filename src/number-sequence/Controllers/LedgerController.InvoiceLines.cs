@@ -26,6 +26,7 @@ namespace number_sequence.Controllers
 
             line.Id = default;
             invoiceRecord.Lines.Add(line);
+            RecomputePaidDate(invoiceRecord);
             invoiceRecord.ModifiedDate = DateTimeOffset.UtcNow;
             _ = await nsContext.SaveChangesAsync(cancellationToken);
 
@@ -62,6 +63,7 @@ namespace number_sequence.Controllers
             lineRecord.Price = line.Price;
             lineRecord.ModifiedDate = DateTimeOffset.UtcNow;
 
+            RecomputePaidDate(invoiceRecord);
             invoiceRecord.ModifiedDate = DateTimeOffset.UtcNow;
             _ = await nsContext.SaveChangesAsync(cancellationToken);
 
@@ -92,6 +94,7 @@ namespace number_sequence.Controllers
             }
 
             _ = invoiceRecord.Lines.Remove(lineRecord);
+            RecomputePaidDate(invoiceRecord);
             invoiceRecord.ModifiedDate = DateTimeOffset.UtcNow;
             _ = await nsContext.SaveChangesAsync(cancellationToken);
 

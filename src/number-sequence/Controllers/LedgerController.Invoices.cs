@@ -216,6 +216,7 @@ namespace number_sequence.Controllers
             invoiceRecord.Business = business;
             invoiceRecord.Customer = customer;
             invoiceRecord.Lines = invoiceLines;
+            RecomputePaidDate(invoiceRecord);
             invoiceRecord.ReadyForProcessing = invoice.ReadyForProcessing;
             invoiceRecord.ProcessedAt = invoice.ProcessedAt;
             invoiceRecord.ReprocessRegularly = invoice.ReprocessRegularly;

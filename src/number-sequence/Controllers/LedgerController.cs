@@ -35,6 +35,22 @@ namespace number_sequence.Controllers
             this.logger.LogInformation($"Created orchestration {instance.InstanceId} to generate the pdf.");
         }
 
+        /// <summary>
+        /// Derives <see cref="Invoice.PaidDate"/> from the invoice's lines and payments: the date of the payment that brings the running total, in date order, up to the invoice total, or null while a balance remains.
+        /// Every change to a line or a payment calls this, because a line added after payment reopens the invoice and a line removed can settle it.
+        /// The paid date is what stops pdf reprocessing, so a stale one leaves an invoice with a balance that no pdf ever shows.
+        /// </summary>
+        private static void RecomputePaidDate(Invoice invoice)
+        {
+            decimal cumulative = 0;
+            invoice.PaidDate = invoice.TotalPaid >= invoice.Total
+                ? invoice.Payments
+                    .OrderBy(x => x.PaymentDate)
+                    .FirstOrDefault(x => (cumulative += x.Amount) >= invoice.Total)
+                    ?.PaymentDate
+                : null;
+        }
+
         private async Task TriggerStatementPdfAsync(Statement statement, CancellationToken cancellationToken)
         {
             statement.ProccessAttempt += 1;

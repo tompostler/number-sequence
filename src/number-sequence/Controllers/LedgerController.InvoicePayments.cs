@@ -69,15 +69,7 @@ namespace number_sequence.Controllers
             paymentRecord.Details = payment.Details;
             paymentRecord.ModifiedDate = DateTimeOffset.UtcNow;
 
-            // Re-derive PaidDate in case the edited payment's date changed when settlement occurred.
-            if (invoice.TotalPaid >= invoice.Total)
-            {
-                decimal cumulative = 0;
-                invoice.PaidDate = invoice.Payments
-                    .OrderBy(x => x.PaymentDate)
-                    .FirstOrDefault(x => (cumulative += x.Amount) >= invoice.Total)
-                    ?.PaymentDate;
-            }
+            RecomputePaidDate(invoice);
 
             invoice.ModifiedDate = DateTimeOffset.UtcNow;
             _ = await nsContext.SaveChangesAsync(cancellationToken);
@@ -118,11 +110,7 @@ namespace number_sequence.Controllers
             _ = invoice.Payments.Remove(payment);
             _ = nsContext.InvoicePayments.Remove(payment);
 
-            // Clear PaidDate if payments no longer cover the total.
-            if (invoice.PaidDate.HasValue && invoice.TotalPaid < invoice.Total)
-            {
-                invoice.PaidDate = null;
-            }
+            RecomputePaidDate(invoice);
 
             invoice.ModifiedDate = DateTimeOffset.UtcNow;
             _ = await nsContext.SaveChangesAsync(cancellationToken);
@@ -139,12 +127,7 @@ namespace number_sequence.Controllers
         {
             payment.Invoice = invoice;
             invoice.Payments.Add(payment);
-
-            // Auto-set PaidDate when payments first cover the total.
-            if (!invoice.PaidDate.HasValue && invoice.TotalPaid >= invoice.Total)
-            {
-                invoice.PaidDate = payment.PaymentDate;
-            }
+            RecomputePaidDate(invoice);
         }
 
         /// <summary>
