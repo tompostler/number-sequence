@@ -1,0 +1,89 @@
+@page "/ui/ledger/receivables"
+@model number_sequence.Pages.UI.Ledger.Receivables.IndexModel
+@{
+  ViewData["Title"] = "Receivables";
+}
+
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="/ui/ledger" class="btn btn-sm btn-outline-secondary">&larr; Back</a>
+  <h2 class="mb-0">Receivables</h2>
+  @if (Model.ShowPaidUp)
+  {
+    <a href="/ui/ledger/receivables" class="btn btn-sm btn-outline-secondary">Hide paid up</a>
+  }
+  else
+  {
+    <a href="/ui/ledger/receivables?all=true" class="btn btn-sm btn-outline-secondary">Show paid up</a>
+  }
+</div>
+
+@if (!Model.AnyReceivables)
+{
+  <p class="text-muted">No invoices yet.</p>
+}
+else if (Model.Groups.Count == 0)
+{
+  <p class="text-muted">Nothing outstanding.</p>
+}
+else
+{
+  <p class="text-muted small">What each customer owes each business, with the customers who are most overdue first.</p>
+  <div class="table-responsive">
+    <table class="table table-sm w-auto">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Customer</th>
+          <th class="text-nowrap text-end">Open</th>
+          <th class="text-nowrap text-end">Outstanding</th>
+          <th class="text-nowrap text-end">Overdue</th>
+          <th class="text-nowrap">Oldest due</th>
+          <th class="text-nowrap">Last payment</th>
+          <th></th>
+          <th>Contact</th>
+        </tr>
+      </thead>
+      @foreach (var group in Model.Groups)
+      {
+        <tbody class="table-group-divider">
+          <tr>
+            <td><a href="/ui/ledger/customers/@group.Customer.Id">@group.Customer.Id</a></td>
+            <td class="fw-semibold">@group.Customer.Name</td>
+            <td colspan="6"></td>
+            <td>@group.Customer.Contact</td>
+          </tr>
+          @foreach (var r in group.Receivables)
+          {
+            var overdue = r.OverdueBalance(Model.Today);
+            <tr>
+              <td></td>
+              <td class="ps-4 text-muted">@r.Business.Name</td>
+              <td class="text-end">@r.OpenInvoices.Count</td>
+              <td class="text-end text-nowrap">@r.OpenBalance.ToCurrencyDisplay()</td>
+              <td class="text-end text-nowrap @(overdue > 0 ? "text-danger fw-semibold" : "")">@overdue.ToCurrencyDisplay()</td>
+              <td class="text-nowrap @(r.OldestDueDate < Model.Today ? "text-danger" : "")">@r.OldestDueDate?.ToString("yyyy-MM-dd")</td>
+              <td class="text-nowrap">@r.LastPaymentDate?.ToString("yyyy-MM-dd")</td>
+              <td class="text-nowrap">
+                @if (r.OpenBalance > 0)
+                {
+                  <a href="/ui/ledger/customers/@group.Customer.Id/apply-payment?businessId=@r.Business.Id" class="btn btn-sm btn-outline-primary py-0">Apply payment</a>
+                }
+              </td>
+              <td></td>
+            </tr>
+          }
+        </tbody>
+      }
+      <tfoot class="table-group-divider fw-semibold">
+        <tr>
+          <td></td>
+          <td>Total</td>
+          <td></td>
+          <td class="text-end text-nowrap">@Model.TotalOutstanding.ToCurrencyDisplay()</td>
+          <td class="text-end text-nowrap @(Model.TotalOverdue > 0 ? "text-danger" : "")">@Model.TotalOverdue.ToCurrencyDisplay()</td>
+          <td colspan="4"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+}

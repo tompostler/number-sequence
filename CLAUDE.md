@@ -222,6 +222,10 @@ Constraints that will break things if forgotten:
 - **Preview and apply of a split payment both go through `LedgerPaymentSplit`.**
   A second copy of the split rule lets a preview show something other than what gets applied.
 
+## Ledger receivables
+
+Full design notes: [`docs/ledger-receivables.md`](docs/ledger-receivables.md).
+
 ## Days since
 
 Full design notes: [`docs/days-since.md`](docs/days-since.md).

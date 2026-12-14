@@ -30,7 +30,8 @@ namespace number_sequence.Pages.UI.Ledger.Customers
 
         public string ErrorMessage { get; private set; }
 
-        public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
+        /// <param name="businessId">Pre-selects the business, as the customer list's link for one business row does.</param>
+        public async Task<IActionResult> OnGetAsync(long id, [FromQuery] long? businessId, CancellationToken cancellationToken)
         {
             if (!await this.LoadAsync(id, cancellationToken))
             {
@@ -39,7 +40,7 @@ namespace number_sequence.Pages.UI.Ledger.Customers
 
             this.Payment = new CustomerPayment
             {
-                BusinessId = this.Businesses.Count == 1 ? this.Businesses[0].Id : default,
+                BusinessId = businessId ?? (this.Businesses.Count == 1 ? this.Businesses[0].Id : default),
                 PaymentDate = TimeZones.Today(this.Request),
             };
             return this.Page();
