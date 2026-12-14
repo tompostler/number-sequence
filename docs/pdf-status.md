@@ -172,6 +172,7 @@ Splitting is worth revisiting if ledger grows sections of its own.
 `Kind` is stored rather than read off the id or subject.
 Both of those have changed shape over the years, so filtering on them would tie access control to naming.
 The `AddEmailDocumentKind` migration used the id once, to classify existing rows: anything containing `invoice` or `statement` is `Ledger` (that covers both the current `_invoice`/`_statement` and the older `invoice-postler`/`statement-postler`), and everything else is `Chiro`.
+That rule missed two statements from 2026-03-14, created in the few minutes when the statement activity wrote the bare friendly id (`0007-01`, `0008-01`); they had never sent, so `RemoveOrphanLedgerEmailDocuments` deleted them rather than reclassifying them.
 `Unknown` is the enum's zero value on purpose: forgetting to set `Kind` lands a row in the admin-only unclassified section, never in front of the wrong role.
 
 `PdfStatus` used to be a role that unlocked email documents.
