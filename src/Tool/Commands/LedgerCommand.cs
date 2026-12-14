@@ -224,10 +224,28 @@ namespace TcpWtf.NumberSequence.Tool.Commands
                     return HandleCustomerListAsync(stamp, verbosity);
                 });
 
+            Command customerApplyPaymentCommand = new("apply-payment", "Apply one payment from a customer across their open invoices with a business, oldest due first, after a preview.")
+            {
+                stampOption,
+                verbosityOption,
+                rawOption,
+                customerIdArgument,
+            };
+            customerApplyPaymentCommand.SetAction(
+                (parseResult, cancellationToken) =>
+                {
+                    Stamp stamp = parseResult.GetRequiredValue(stampOption);
+                    Verbosity verbosity = parseResult.GetRequiredValue(verbosityOption);
+                    bool raw = parseResult.GetValue(rawOption);
+                    long customerId = parseResult.GetRequiredValue(customerIdArgument);
+                    return HandleCustomerApplyPaymentAsync(customerId, raw, stamp, verbosity);
+                });
+
             customerCommand.Subcommands.Add(customerCreateCommand);
             customerCommand.Subcommands.Add(customerUpdateCommand);
             customerCommand.Subcommands.Add(customerReadCommand);
             customerCommand.Subcommands.Add(customerListCommand);
+            customerCommand.Subcommands.Add(customerApplyPaymentCommand);
             rootCommand.Subcommands.Add(customerCommand);
 
             #endregion // Customer
@@ -703,27 +721,9 @@ namespace TcpWtf.NumberSequence.Tool.Commands
                     return HandlePaymentRemoveAsync(invoiceId, paymentId, raw, stamp, verbosity);
                 });
 
-            Command invoicePaymentAddBulkCommand = new("add-bulk", "Add payments for the full balance to multiple invoices at once with a shared payment date and details.")
-            {
-                stampOption,
-                verbosityOption,
-                rawOption,
-            };
-            invoicePaymentAddBulkCommand.Aliases.Add("bulk");
-            invoicePaymentAddBulkCommand.Aliases.Add("create-bulk");
-            invoicePaymentAddBulkCommand.SetAction(
-                (parseResult, cancellationToken) =>
-                {
-                    Stamp stamp = parseResult.GetRequiredValue(stampOption);
-                    Verbosity verbosity = parseResult.GetRequiredValue(verbosityOption);
-                    bool raw = parseResult.GetValue(rawOption);
-                    return HandlePaymentAddBulkAsync(raw, stamp, verbosity);
-                });
-
             invoicePaymentCommand.Subcommands.Add(invoicePaymentCreateCommand);
             invoicePaymentCommand.Subcommands.Add(invoicePaymentUpdateCommand);
             invoicePaymentCommand.Subcommands.Add(invoicePaymentDeleteCommand);
-            invoicePaymentCommand.Subcommands.Add(invoicePaymentAddBulkCommand);
             invoiceCommand.Subcommands.Add(invoicePaymentCommand);
 
             #endregion // Invoice Payments

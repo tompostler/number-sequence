@@ -1,0 +1,97 @@
+@page "/ui/ledger/customers/{id:long}/apply-payment"
+@model number_sequence.Pages.UI.Ledger.Customers.ApplyPaymentModel
+@{
+  ViewData["Title"] = "Apply Payment";
+}
+
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="/ui/ledger/customers/@Model.Customer.Id" class="btn btn-sm btn-outline-secondary">&larr; Back</a>
+  <h2 class="mb-0">Apply Payment</h2>
+  <span class="text-muted">@Model.Customer.Name</span>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+  <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<p class="text-muted small">
+  The payment is split across this customer's open invoices with the business, oldest due first.
+  Each invoice it touches gets its own payment.
+</p>
+
+<div class="col-12 col-md-8 col-lg-6 mb-4">
+  <form method="post" asp-page-handler="Preview">
+    <div class="mb-3">
+      <label asp-for="Payment.BusinessId" class="form-label">Business</label>
+      <select asp-for="Payment.BusinessId" class="form-select">
+        <option value="">— select —</option>
+        @foreach (var b in Model.Businesses)
+        {
+          <option value="@b.Id">@b.Name</option>
+        }
+      </select>
+      <span asp-validation-for="Payment.BusinessId" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+      <label asp-for="Payment.Amount" class="form-label">Amount</label>
+      <input asp-for="Payment.Amount" class="form-control" type="number" step="any" />
+      <span asp-validation-for="Payment.Amount" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+      <label asp-for="Payment.PaymentDate" class="form-label">Payment date</label>
+      <input asp-for="Payment.PaymentDate" class="form-control" type="date" />
+      <span asp-validation-for="Payment.PaymentDate" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+      <label asp-for="Payment.Details" class="form-label">Details</label>
+      <input asp-for="Payment.Details" class="form-control" placeholder="e.g. check #1234, wire transfer" />
+      <span asp-validation-for="Payment.Details" class="text-danger small"></span>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-outline-primary">Preview</button>
+      <a href="/ui/ledger/customers/@Model.Customer.Id" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+@if (Model.Splits != null)
+{
+  <h4>Preview</h4>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead>
+        <tr>
+          <th>Invoice</th>
+          <th>Due</th>
+          <th class="text-end">Balance</th>
+          <th class="text-end">Applied</th>
+          <th class="text-end">Remaining</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var split in Model.Splits)
+        {
+          <tr>
+            <td><a href="/ui/ledger/invoices/@split.Invoice.Id">@split.Invoice.FriendlyId</a>@(split.Invoice.Title != null ? $": {split.Invoice.Title}" : "")</td>
+            <td>@split.Invoice.DueDate.ToString("yyyy-MM-dd")</td>
+            <td class="text-end">@split.Invoice.Balance.ToCurrencyDisplay()</td>
+            <td class="text-end">@split.Amount.ToCurrencyDisplay()</td>
+            <td class="text-end">@((split.Invoice.Balance - split.Amount).ToCurrencyDisplay())</td>
+            <td class="small">@split.Details</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @* Apply posts the previewed values from hidden fields, so editing the form above without previewing again can't change what gets applied. *@
+  <form method="post" asp-page-handler="Apply">
+    <input type="hidden" name="Payment.BusinessId" value="@Model.Payment.BusinessId" />
+    <input type="hidden" name="Payment.Amount" value="@Model.Payment.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+    <input type="hidden" name="Payment.PaymentDate" value="@Model.Payment.PaymentDate.ToString("yyyy-MM-dd")" />
+    <input type="hidden" name="Payment.Details" value="@Model.Payment.Details" />
+    <button type="submit" class="btn btn-primary">Apply @Model.Payment.Amount.ToCurrencyDisplay() across @Model.Splits.Count invoice@(Model.Splits.Count == 1 ? "" : "s")</button>
+  </form>
+}

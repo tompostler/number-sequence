@@ -212,6 +212,16 @@ Constraint that will break things if forgotten:
 - **A date the UI defaults to, or compares against, today comes from `TimeZones.Today(Request)`, never `DateTime.UtcNow` or `DateTime.Now`.**
   The server's clock is UTC, so either one is tomorrow on a US evening.
 
+## Ledger payments
+
+Full design notes: [`docs/ledger-payments.md`](docs/ledger-payments.md).
+Constraints that will break things if forgotten:
+
+- **Every write to an invoice's lines or payments calls `RecomputePaidDate`.**
+  `PaidDate` gates pdf re-rendering and regular reprocessing, so a write that skips it leaves an invoice marked paid with a balance that no pdf ever shows.
+- **Preview and apply of a split payment both go through `LedgerPaymentSplit`.**
+  A second copy of the split rule lets a preview show something other than what gets applied.
+
 ## Days since
 
 Full design notes: [`docs/days-since.md`](docs/days-since.md).
