@@ -41,5 +41,12 @@ They are separate Client methods rather than a new optional parameter on `GetInv
 A `long` overload of `GetInvoicesAsync(int skip, ...)` was avoided as well: a call with an int literal would silently bind to the paging overload.
 
 The invoices come in the list endpoint's order, unpaid first and then by paid date, newest first, so the open ones lead without a second request.
-An invoice past due with a balance gets an Overdue badge, decided against `TimeZones.Today(Request)` like the receivable columns.
 Statements have no paging on the page, because a customer gets few of them.
+
+## Invoice badges
+
+Every list of invoices (the invoice list, a statement, the customer page) draws its status badges from one partial, `_InvoiceBadges.cshtml`, so they can't mark the same invoice differently.
+
+- **Overdue**: a balance and a due date before the browser's today (`TimeZones.Today`), like the receivable columns.
+- A "not sent" badge for an unpaid invoice with no pdf was tried and dropped: the missing PDF badge already says it.
+- **Paid** carries its date as a tooltip rather than in the badge, to keep the column narrow.

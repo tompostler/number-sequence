@@ -98,20 +98,7 @@ else
             <td class="text-nowrap text-end">@inv.Total.ToCurrencyDisplay()</td>
             <td class="text-nowrap text-end">@inv.TotalPaid.ToCurrencyDisplay()</td>
             <td class="text-nowrap text-end">@inv.Balance.ToCurrencyDisplay()</td>
-            <td class="text-nowrap">
-              @if (inv.PaidDate.HasValue)
-              {
-                <span class="badge bg-success">Paid @inv.PaidDate.Value.ToString("yyyy-MM-dd")</span>
-              }
-              else if (inv.Balance > 0 && inv.DueDate < Model.Today)
-              {
-                <span class="badge bg-danger">Overdue</span>
-              }
-              @if (inv.ProcessedAt.HasValue)
-              {
-                <span class="badge bg-secondary">PDF</span>
-              }
-            </td>
+            <td class="text-nowrap"><partial name="_InvoiceBadges" model="inv" /></td>
           </tr>
         }
       </tbody>

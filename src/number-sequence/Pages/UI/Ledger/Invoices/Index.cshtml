@@ -48,20 +48,7 @@ else
           <td class="text-nowrap text-end">@inv.Balance.ToCurrencyDisplay()</td>
           <td class="text-nowrap">@inv.CreatedDate.ToDateDisplay()</td>
           <td class="text-nowrap">@inv.ModifiedDate.ToDateDisplay()</td>
-          <td class="text-nowrap">
-            @if (inv.PaidDate.HasValue)
-            {
-              <span class="badge bg-success">Paid</span>
-            }
-            @if (inv.ProcessedAt.HasValue)
-            {
-              <span class="badge bg-secondary">PDF</span>
-            }
-            @if (inv.ReprocessRegularly)
-            {
-              <span class="badge bg-info text-dark">Auto</span>
-            }
-          </td>
+          <td class="text-nowrap"><partial name="_InvoiceBadges" model="inv" /></td>
         </tr>
       }
     </tbody>

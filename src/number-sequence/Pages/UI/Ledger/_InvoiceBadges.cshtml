@@ -1,0 +1,24 @@
+@model TcpWtf.NumberSequence.Contracts.Ledger.Invoice
+@*
+  The status badges for an invoice in any list of them, so every list marks an invoice the same way.
+  Overdue compares against the browser's today, since the server's clock is UTC.
+*@
+@{
+  var today = number_sequence.Utilities.TimeZones.Today(Context.Request);
+}
+@if (Model.PaidDate.HasValue)
+{
+  <span class="badge bg-success" title="Paid @Model.PaidDate.Value.ToString("yyyy-MM-dd")">Paid</span>
+}
+@if (Model.Balance > 0 && Model.DueDate < today)
+{
+  <span class="badge bg-danger">Overdue</span>
+}
+@if (Model.ProcessedAt.HasValue)
+{
+  <span class="badge bg-secondary">PDF</span>
+}
+@if (Model.ReprocessRegularly)
+{
+  <span class="badge bg-info text-dark">Auto</span>
+}
